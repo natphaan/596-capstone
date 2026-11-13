@@ -32,10 +32,12 @@
   },
   "include": [
     "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "**/*.cjs",
-    "**/*.js",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.cjs",
+    "src/**/*.js",
+    "*.cjs",
+    "*.js",
     ".next/types/**/*.ts"
   ],
   "exclude": ["node_modules", "generated"]
