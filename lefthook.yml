@@ -1,0 +1,8 @@
+pre-commit:
+  commands:
+    format:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md,mdx,yml,yaml}"
+      run:
+        npx --no-install prettier --write --ignore-path .gitignore --ignore-path
+        .prettierignore -- "{staged_files}"
+      stage_fixed: true

@@ -1,0 +1,3 @@
+# Generated code and npm-managed lockfile are not hand-formatted.
+generated/
+package-lock.json

@@ -1,13 +1,41 @@
 # Create T3 App
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with
+`create-t3-app`.
 
+## Formatting
+
+Lefthook runs Prettier on staged JavaScript/TypeScript, JSON, CSS, Markdown, and
+YAML files before each commit. Fixes are automatically staged; partially staged
+files have their unstaged changes hidden and restored by Lefthook. Formatting
+errors stop the commit.
+
+```bash
+npm ci
+# Reinstall hooks manually if install scripts were disabled:
+npx lefthook install
+
+npm run format:write
+npm run format:check
+```
+
+Prettier targets 80 columns and wraps Markdown prose. This is not a hard
+line-length limit: long URLs, strings, and some syntax can exceed it. Existing
+Tailwind class sorting is retained. Formatting respects `.gitignore` and
+`.prettierignore`, excluding private wiki/source files, generated Prisma code,
+and the npm lockfile.
+
+Lefthook's npm package installs hooks automatically on local dependency
+installation; CI can run `npm run format:check` without Git hooks.
 
 ## What's next? How do I make an app with this?
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+We try to keep this project as simple as possible, so you can start with just
+the scaffolding we set up for you, and add additional things later when they
+become necessary.
 
-If you are not familiar with the different technologies used in this project, please refer to their documentation below.
+If you are not familiar with the different technologies used in this project,
+please refer to their documentation below.
 
 - [Next.js](https://nextjs.org)
 - [NextAuth.js](https://next-auth.js.org)
@@ -18,13 +46,20 @@ If you are not familiar with the different technologies used in this project, pl
 
 ## Learn More
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the
+following resources:
 
 - [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available)
+  — Check out these awesome tutorials
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+You can check out the
+[create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) —
+your feedback and contributions are welcome!
 
 ## How do I deploy this?
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+Follow our deployment guides for
+[Vercel](https://create.t3.gg/en/deployment/vercel),
+[Netlify](https://create.t3.gg/en/deployment/netlify) and
+[Docker](https://create.t3.gg/en/deployment/docker) for more information.
