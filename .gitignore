@@ -48,6 +48,14 @@ yarn-error.log*
 
 # agents
 AGENTS.md
-PLAN.md
+CURRENT_STATE.md
 SPEC.md
+PLAN.md
+docs/
+.obsidian/
+
+# additional local agent instructions
 CLAUDE.md
+
+# graphify
+*graphify*
