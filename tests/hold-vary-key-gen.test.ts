@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkKeyCode } from "../src/app/keygen/HoldAndVaryKeyGen";
+import { checkKeyCode } from "../src/lib/hold-vary-key-gen";
 
 describe("Test for grandmaster key code restrictions checking function", () => {
   const numPins = 6;

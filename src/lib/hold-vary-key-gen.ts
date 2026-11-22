@@ -84,7 +84,16 @@ export function genHierarchy(
 
   let exit = false;
   while (!exit) {
-    keyCodes.add(keyCode.toString());
+    // Check if keycode is above the maximum adjacent cut specification
+    let satisfiesMacs = true;
+    for (let digit = 1; digit < numPins; digit++) {
+      if (Math.abs(keyCode[digit]! - keyCode[digit - 1]!) > macs) {
+        satisfiesMacs = false;
+      }
+    }
+    if (satisfiesMacs) {
+      keyCodes.add(keyCode.toString());
+    }
     // Increment rightmost vary pin by 2
     keyCode[varyPinNumbers.at(-1)!]! += 2;
     // If increment by 2 would cause an overflow, reset pin to min value and carry the +2 to the vary pin to the left
@@ -114,4 +123,4 @@ export function genHierarchy(
   console.log(keyCodes.size);
 }
 
-genHierarchy("123456", [0, 9], 6, "Schlage", 7, ["V", "H", "H", "H", "H", "V"]);
+genHierarchy("123456", [0, 9], 6, "Schlage", 7, ["H", "H", "H", "H", "V", "V"]);
