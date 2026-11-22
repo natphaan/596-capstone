@@ -26,20 +26,20 @@
     "@mantine/core": "^9.8.1",
     "@mantine/hooks": "^9.8.1",
     "@prisma/client": "^6.6.0",
-    "@t3-oss/env-nextjs": "^0.12.0",
+    "@t3-oss/env-nextjs": "^0.13.11",
     "@tanstack/react-query": "^5.69.0",
     "@trpc/client": "^11.0.0",
     "@trpc/react-query": "^11.0.0",
     "@trpc/server": "^11.0.0",
     "argon2": "^0.45.2",
-    "next": "^15.2.3",
-    "next-auth": "5.0.0-beta.25",
+    "next": "^16.4.6",
+    "next-auth": "^5.0.0-beta.32",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.92.0",
     "server-only": "^0.0.1",
     "superjson": "^2.2.1",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
@@ -64,5 +64,13 @@
   "ct3aMetadata": {
     "initVersion": "7.40.0"
   },
-  "packageManager": "npm@10.9.8"
+  "packageManager": "npm@10.9.8",
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "argon2@0.45.2": true,
+    "esbuild@0.28.2": true,
+    "lefthook@2.2.2": true,
+    "prisma@6.12.0": true,
+    "@prisma/engines@6.12.0": true
+  }
 }
