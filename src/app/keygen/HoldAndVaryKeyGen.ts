@@ -60,9 +60,12 @@ export function genHierarchy(
   // Keycodes must be stored as string because keycodes may have leading 0s
   const keyCodes = new Set<string>();
 
+  // Set hold codes to the master key value, set vary codes to the minimum even or odd depth
   const startingKeyCodeString: string[] = [];
   for (let i = 0; i < grandmasterKeyCode.length; i++) {
-    if (isEven(parseInt(grandmasterKeyCode[i]!))) {
+    if (holdVaryPattern[i]!.toUpperCase() === "H") {
+      startingKeyCodeString[i] = grandmasterKeyCode[i]!;
+    } else if (isEven(parseInt(grandmasterKeyCode[i]!))) {
       startingKeyCodeString[i] = minEvenDepth.toString();
     } else {
       startingKeyCodeString[i] = minOddDepth.toString();
@@ -71,42 +74,44 @@ export function genHierarchy(
   const startingKeyCode: number[] = startingKeyCodeString.map(Number);
   const keyCode: number[] = Array.from(startingKeyCode);
 
-  /*
-  let rightmostVaryPin: number;
-  // Find rightmost vary pin
-  for (let pinNum = numPins - 1; pinNum > 0; pinNum--) {
+  const varyPinNumbers: number[] = [];
+  // Get the numbers of vary pins in an array one after the other
+  for (let pinNum = 0; pinNum < numPins; pinNum++) {
     if (holdVaryPattern[pinNum]!.toUpperCase() === "V") {
-      rightmostVaryPin = pinNum;
-      break;
+      varyPinNumbers[varyPinNumbers.length] = pinNum;
     }
   }
-   */
 
   let exit = false;
   while (!exit) {
     keyCodes.add(keyCode.toString());
-    keyCode[numPins - 1]! += 2;
-    // If increment by 2 would cause an overflow, reset pin to min value and carry the +2 to the column to the left
-    for (let pinNum = numPins - 1; pinNum >= 0; pinNum--) {
+    // Increment rightmost vary pin by 2
+    keyCode[varyPinNumbers.at(-1)!]! += 2;
+    // If increment by 2 would cause an overflow, reset pin to min value and carry the +2 to the vary pin to the left
+    for (
+      let varyPinNumbersIndex = varyPinNumbers.length - 1;
+      varyPinNumbersIndex >= 0;
+      varyPinNumbersIndex--
+    ) {
+      const pinNum = varyPinNumbers[varyPinNumbersIndex]!;
       if (keyCode[pinNum]! > depthRange[1]) {
-        // Exit loops as all keys have been generated
-        if (pinNum === 0) {
+        // Exit loops as all keys have been generated (leftmost vary pin has overflowed)
+        if (pinNum === varyPinNumbers[0]) {
           exit = true;
           break;
         }
-        // Reset pin value and carry +2
-        console.log("PIN NUM: " + pinNum);
+        // Reset pin value and carry +2 to vary pin to the left
         keyCode[pinNum] = startingKeyCode[pinNum]!;
-        console.log(startingKeyCode[pinNum]);
-        keyCode[pinNum - 1]! += 2;
+        keyCode[varyPinNumbers[varyPinNumbersIndex - 1]!]! += 2;
       }
     }
   }
 
+  //TODO: remove debugging stuff when finished
   for (const key of keyCodes) {
     console.log(key);
   }
   console.log(keyCodes.size);
 }
 
-genHierarchy("123456", [0, 9], 6, "Schlage", 7, ["H", "H", "H", "V", "V", "V"]);
+genHierarchy("123456", [0, 9], 6, "Schlage", 7, ["V", "H", "H", "H", "H", "V"]);
