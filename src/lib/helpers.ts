@@ -12,3 +12,7 @@ import dayjs from "dayjs";
  */
 export const dbTimeToPrettyString = (date: Date) =>
   dayjs(date).format("ddd[,] MMM D [at] h:mm A");
+
+export function isEven(num: number) {
+  return num % 2 === 0;
+}

@@ -1,49 +1,17 @@
-function isEven(num: number) {
-  return num % 2 === 0;
-}
+import { isEven } from "./helpers.ts";
 
-export function checkKeyCode(
-  grandmasterKeyCode: string,
-  minDepth: number,
-  numPins: number,
-) {
-  let isAlternating = true;
-  let previousDigitEven: boolean | undefined;
-  let containsMinDepth = false;
+/*
+Returns a set of all viable key codes using the hold and vary key generation method, EXCEPT for the grandmaster key.
 
-  const keyCodeDigits = grandmasterKeyCode.split("").map(Number);
+  Notes:
+    Assumes holdVaryPattern never has only holds... Make sure the provided argument is good!!!!
+    holdVaryPattern is an array of strings with each index containing "H" if hold and "V" if vary
+*/
 
-  if (keyCodeDigits.length != numPins) {
-    return false;
-  }
-
-  for (const digit of keyCodeDigits) {
-    // Must enforce that grandmaster key code alternates between even and odd (starting even or odd doesn't matter)
-    if (
-      previousDigitEven !== undefined &&
-      previousDigitEven === isEven(digit)
-    ) {
-      isAlternating = false;
-      break;
-    }
-    previousDigitEven = isEven(digit);
-
-    // Must enforce that grandmaster key code has at least 1 bitting of the minimum depth
-    if (digit === minDepth) {
-      containsMinDepth = true;
-    }
-  }
-  return isAlternating && containsMinDepth;
-}
-
-// Assumes holdVaryPattern never has only holds... Make sure the provided argument is good!!!!
-// holdVaryPattern is an array of strings with each index containing "H" if hold and "V" if vary
-// Grandmaster key code must be stored as a string because leading 0s in numbers are not allowed
-export function genHierarchy(
+export function genHVKeyCodes(
   grandmasterKeyCode: string,
   depthRange: [number, number],
   numPins: number,
-  keyBrand: string,
   macs: number,
   holdVaryPattern: string[],
 ) {
@@ -92,7 +60,11 @@ export function genHierarchy(
       }
     }
     if (satisfiesMacs) {
-      keyCodes.add(keyCode.toString());
+      let keyCodeString = "";
+      for (const digit of keyCode) {
+        keyCodeString += digit.toString();
+      }
+      keyCodes.add(keyCodeString);
     }
     // Increment rightmost vary pin by 2
     keyCode[varyPinNumbers.at(-1)!]! += 2;
@@ -115,12 +87,7 @@ export function genHierarchy(
       }
     }
   }
-
-  //TODO: remove debugging stuff when finished
-  for (const key of keyCodes) {
-    console.log(key);
-  }
-  console.log(keyCodes.size);
+  return keyCodes;
 }
 
-genHierarchy("123456", [0, 9], 6, "Schlage", 7, ["H", "H", "H", "H", "V", "V"]);
+//genHVKeyCodes("123456", [0,9], 6, 7, ["V","V","H","H","H","V"]).forEach(k => console.log(k))

@@ -10,6 +10,7 @@
  */
 
 import { emailRegex, nameRegex, usernameRegex } from "./regexes";
+import { isEven } from "./helpers";
 
 export const checkName = (
   input: string,
@@ -132,4 +133,48 @@ export const checkEmail = (
     isProper: true,
     formattedInput: input,
   };
+};
+
+export const checkMasterKeyCode = (
+  masterKeyCode: string,
+  minDepth: number,
+  numPins: number,
+): { isProper: false; errorMessage: string } | { isProper: true } => {
+  let previousDigitEven: boolean | undefined;
+  let minDepthReqMet = false;
+
+  const keyCodeDigits = masterKeyCode.split("").map(Number);
+
+  if (keyCodeDigits.length != numPins) {
+    return { isProper: false, errorMessage: "Invalid master key code size" };
+  }
+
+  for (const digit of keyCodeDigits) {
+    // Must enforce that grandmaster key code alternates between even and odd (starting even or odd doesn't matter)
+    if (
+      previousDigitEven !== undefined &&
+      previousDigitEven === isEven(digit)
+    ) {
+      return {
+        isProper: false,
+        errorMessage:
+          "Adjacent digits in the master key code must alternate between even and odd",
+      };
+    }
+    previousDigitEven = isEven(digit);
+
+    // Must enforce that grandmaster key code has at least 1 bitting of the minimum depth
+    if (digit === minDepth) {
+      minDepthReqMet = true;
+    }
+  }
+  if (!minDepthReqMet) {
+    return {
+      isProper: false,
+      errorMessage:
+        "Master key code must have at least one bitting of the minimum depth",
+    };
+  }
+
+  return { isProper: true };
 };
