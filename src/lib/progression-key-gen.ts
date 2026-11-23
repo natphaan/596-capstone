@@ -14,12 +14,33 @@ const fitsMacs = (cuts: number[], macs: number) =>
 
 export function generateProgressionHierarchy({
   brand,
+  pins,
   depthRange: [min, max],
   macs,
   grandMasterCode,
   levels,
 }: ProgressionInput) {
   const grandMaster = grandMasterCode.split("").map(Number);
+  const usedPositions = levels.flat();
+
+  if (
+    !/^\d+$/.test(grandMasterCode) ||
+    grandMaster.length !== pins ||
+    grandMaster.some((cut) => cut < min || cut > max)
+  ) {
+    throw new Error("Grand master code needs one depth per pin within range");
+  }
+  if (!fitsMacs(grandMaster, macs)) {
+    throw new Error("Grand master code exceeds MACS");
+  }
+  if (
+    levels.some((level) => level.length === 0) ||
+    new Set(usedPositions).size !== usedPositions.length ||
+    usedPositions.some((p) => !Number.isInteger(p) || p < 0 || p >= pins)
+  ) {
+    throw new Error("Each level needs unique pin positions within pin count");
+  }
+
   const progressions = grandMaster.map((gmCut) =>
     Array.from({ length: max - min + 1 }, (_, i) => min + i).filter(
       (depth) => depth !== gmCut && (depth - gmCut) % 2 === 0,
