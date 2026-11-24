@@ -1,9 +1,11 @@
 import "~/styles/globals.css";
+import "@mantine/core/styles.css"; //Import mandatory mantine default styles
 
 import { type Metadata } from "next";
 import { Geist } from "next/font/google";
 
 import { TRPCReactProvider } from "~/trpc/react";
+import { MantineProvider } from "@mantine/core";
 
 export const metadata: Metadata = {
   title: "Create T3 App",
@@ -22,7 +24,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geist.variable}`}>
       <body>
-        <TRPCReactProvider>{children}</TRPCReactProvider>
+        <MantineProvider>
+          <TRPCReactProvider>{children}</TRPCReactProvider>
+        </MantineProvider>
       </body>
     </html>
   );
