@@ -1,4 +1,4 @@
-import { isEven } from "./helpers.ts";
+import { isEven } from "./helpers";
 
 /*
 Returns a set of all viable key codes using the hold and vary key generation method, EXCEPT for the grandmaster key.
