@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 
-import { buildKeyHierarchy, type KeyHierarchyNode } from "../src/lib/key-hierarchy";
+import {
+  buildKeyHierarchy,
+  type KeyHierarchyNode,
+} from "../src/lib/key-hierarchy";
 import { genHVKeyCodes } from "../src/lib/hold-vary-key-gen";
 
 const collect = (node: KeyHierarchyNode, acc: KeyHierarchyNode[] = []) => {
@@ -74,7 +77,10 @@ describe("buildKeyHierarchy", () => {
     expect(nodes).toHaveLength(new Set([...codes, "123456"]).size);
     const keyCodeCounts = new Map<string, number>();
     for (const node of nodes) {
-      keyCodeCounts.set(node.keyCode, (keyCodeCounts.get(node.keyCode) ?? 0) + 1);
+      keyCodeCounts.set(
+        node.keyCode,
+        (keyCodeCounts.get(node.keyCode) ?? 0) + 1,
+      );
     }
     for (const code of codes) {
       expect(keyCodeCounts.get(code)).toBe(1);
@@ -84,9 +90,9 @@ describe("buildKeyHierarchy", () => {
     // each node's level equals its parent's level + 1
     const check = (node: KeyHierarchyNode) => {
       for (const child of node.children) {
-        expect(
-          variedCount(child.keyCode, "123456"),
-        ).toBeGreaterThan(variedCount(node.keyCode, "123456"));
+        expect(variedCount(child.keyCode, "123456")).toBeGreaterThan(
+          variedCount(node.keyCode, "123456"),
+        );
         expect(child.level).toBe(node.level + 1);
         check(child);
       }
