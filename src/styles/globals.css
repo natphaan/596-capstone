@@ -5,3 +5,8 @@
     var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
+
+/* Scrim behind native <dialog> elements (see ConfirmDialog). */
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
