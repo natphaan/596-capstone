@@ -25,7 +25,10 @@
     // `postgres` are reachable through the Data API roles (`anon`, `authenticated`, `service_role`)
     // without explicit GRANTs, matching the cloud default. Set to `false` to require explicit GRANTs
     // instead. Left unset, a fresh project falls back to `true`.
-    // "auto_expose_new_tables": true,
+    // The app reaches PostgreSQL through Prisma only, so the Data API roles
+    // (anon/authenticated/service_role) get no access. New tables stay closed
+    // unless a GRANT is written explicitly.
+    "auto_expose_new_tables": false,
 
     "tls": {
       // Enable HTTPS endpoints locally using a self-signed certificate.
