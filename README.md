@@ -30,27 +30,27 @@ installation; CI can run `npm run format:check` without Git hooks.
 
 ## Database (Supabase)
 
-The shared development database is the hosted Supabase project `596 Capstone`
-(ref `vhuprayilfjchebufavj`, Canada Central). Schema changes are Prisma
-migrations in `prisma/migrations/`.
+Development uses a **local** Supabase stack (`npx supabase start`) on each
+machine. Schema changes are shared as Prisma migrations in `prisma/migrations/`;
+database contents are **not** shared. The hosted Supabase project is a
+development-only instance (ref `vhuprayilfjchebufavj`, Canada Central); its Data
+API roles have no table access, and real client data must never enter it.
 
-1. Ask a teammate for the Supabase `postgres` role password (it is not in Git).
-2. Put the connection string in the gitignored `.env`:
-   `DATABASE_URL="postgresql://postgres.vhuprayilfjchebufavj:<password>@aws-0-ca-central-1.pooler.supabase.com:5432/postgres"`
-   (port 5432 is the session pooler; `prisma migrate` requires it).
-3. `npm ci` installs the pinned Supabase CLI and Prisma client.
+1. `npm ci` installs the pinned Supabase CLI and Prisma client.
+2. With Docker/Podman running: `npx supabase start`, then `npx supabase status`
+   and copy the DB `URI` into the gitignored `.env` as `DATABASE_URL` (local
+   stack port 54332; the app reads only `DATABASE_URL`).
 
 ```bash
-npm run db:link     # supabase link --project-ref vhuprayilfjchebufavj
-npm run db:generate # prisma migrate dev — new migration + apply
+npm run db:generate # prisma migrate dev — new migration + apply (local)
 npm run db:migrate  # prisma migrate deploy — apply committed migrations
-npx supabase db reset # local stack only (ports 54330-54339)
+npx supabase db reset # rebuild the local database
 ```
 
 `supabase/config.jsonc` is committed and pins the local dev-stack ports (shifted
-off the 5432x range used by other courses' Supabase stacks). The project link
-itself lives in gitignored `supabase/.temp/`; each machine runs
-`npm run db:link` once.
+off the 5432x range used by other courses' Supabase stacks). Do not run
+`supabase link` against the hosted project; apply committed migrations to it
+with Prisma commands only.
 
 ## What's next? How do I make an app with this?
 
