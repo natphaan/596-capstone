@@ -28,6 +28,30 @@ and the npm lockfile.
 Lefthook's npm package installs hooks automatically on local dependency
 installation; CI can run `npm run format:check` without Git hooks.
 
+## Database (Supabase)
+
+The shared development database is the hosted Supabase project `596 Capstone`
+(ref `vhuprayilfjchebufavj`, Canada Central). Schema changes are Prisma
+migrations in `prisma/migrations/`.
+
+1. Ask a teammate for the Supabase `postgres` role password (it is not in Git).
+2. Put the connection string in the gitignored `.env`:
+   `DATABASE_URL="postgresql://postgres.vhuprayilfjchebufavj:<password>@aws-0-ca-central-1.pooler.supabase.com:5432/postgres"`
+   (port 5432 is the session pooler; `prisma migrate` requires it).
+3. `npm ci` installs the pinned Supabase CLI and Prisma client.
+
+```bash
+npm run db:link     # supabase link --project-ref vhuprayilfjchebufavj
+npm run db:generate # prisma migrate dev — new migration + apply
+npm run db:migrate  # prisma migrate deploy — apply committed migrations
+npx supabase db reset # local stack only (ports 54330-54339)
+```
+
+`supabase/config.jsonc` is committed and pins the local dev-stack ports (shifted
+off the 5432x range used by other courses' Supabase stacks). The project link
+itself lives in gitignored `supabase/.temp/`; each machine runs
+`npm run db:link` once.
+
 ## What's next? How do I make an app with this?
 
 We try to keep this project as simple as possible, so you can start with just
