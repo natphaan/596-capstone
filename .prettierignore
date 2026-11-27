@@ -1,3 +1,5 @@
 # Generated code and npm-managed lockfile are not hand-formatted.
 generated/
 package-lock.json
+# Supabase CLI local cache (may contain connection strings).
+supabase/.temp/
