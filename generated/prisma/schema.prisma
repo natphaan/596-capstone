@@ -8,8 +8,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+<<<<<<< HEAD
 /* Pre-gen models
 
+=======
+>>>>>>> a1921708e27fa99364ce7770885957020e155016
 model Post {
   id          Int      @id @default(autoincrement())
   name        String
