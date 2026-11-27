@@ -1,75 +1,209 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-    provider = "prisma-client-js"
-    output   = "../generated/prisma"
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
 }
 
 datasource db {
-    provider = "postgresql"
-    // NOTE: When using mysql or sqlserver, uncomment the @db.Text annotations in model Account below
-    // Further reading:
-    // https://next-auth.js.org/adapters/prisma#create-the-prisma-schema
-    // https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference#string
-    url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
+
+/* Pre-gen models
 
 model Post {
-    id        Int      @id @default(autoincrement())
-    name      String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id          Int      @id @default(autoincrement())
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id])
 
-    createdBy   User   @relation(fields: [createdById], references: [id])
-    createdById String
-
-    @@index([name])
+  @@index([name])
 }
 
-// Necessary for Next auth
 model Account {
-    id                       String  @id @default(cuid())
-    userId                   String
-    type                     String
-    provider                 String
-    providerAccountId        String
-    refresh_token            String? // @db.Text
-    access_token             String? // @db.Text
-    expires_at               Int?
-    token_type               String?
-    scope                    String?
-    id_token                 String? // @db.Text
-    session_state            String?
-    user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-    refresh_token_expires_in Int?
+  id                       String  @id @default(cuid())
+  userId                   String
+  type                     String
+  provider                 String
+  providerAccountId        String
+  refresh_token            String?
+  access_token             String?
+  expires_at               Int?
+  token_type               String?
+  scope                    String?
+  id_token                 String?
+  session_state            String?
+  refresh_token_expires_in Int?
+  user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-    @@unique([provider, providerAccountId])
+  @@unique([provider, providerAccountId])
 }
 
 model Session {
-    id           String   @id @default(cuid())
-    sessionToken String   @unique
-    userId       String
-    expires      DateTime
-    user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model User {
-    id            String    @id @default(cuid())
-    name          String?
-    email         String?   @unique
-    emailVerified DateTime?
-    image         String?
-    accounts      Account[]
-    sessions      Session[]
-    posts         Post[]
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  posts         Post[]
+  sessions      Session[]
 }
 
 model VerificationToken {
-    identifier String
-    token      String   @unique
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+   @unique
     expires    DateTime
 
     @@unique([identifier, token])
 }
+
+*/
+
+/*
+    Tables produced from the finalized EERD diagram. See https://app.diagrams.net/#G1Cpjm2mauy3FzQy8Tcg3Kk1XU4QCgHGLf#%7B%22pageId%22%3A%22uUKCvOEvyJMlZnSNf5so%22%7D for reference.
+*/
+
+// ENUMS for tracking states and status types.
+
+enum RecordStatus {
+    ACTIVE
+    INACTIVE
+    ARCHIVED
+}
+
+enum KeyLevel {
+    GRANDMASTER
+    MASTER
+    SUBMASTER
+    CHANGE
+}
+
+enum RequestStatus {
+    SUBMITTED
+    PROCESSING
+    APPROVED
+    CANCELLED
+    REJECTED
+}
+
+enum AssignmentStatus {
+    ASSIGNED
+    RETURNED
+    LOST
+    DAMAGED
+}
+
+model Facility {
+    id  Int @id @default(autoincrement())
+}
+
+model Building {
+    id  Int @id @default(autoincrement())
+}
+
+model Floor {
+    id  Int @id @default(autoincrement())
+}
+
+model Door {
+    id  Int @id @default(autoincrement())
+}
+
+model FloorPlan {
+    id  Int @id @default(autoincrement())
+}
+
+model DoorMapping {
+    id  Int @id @default(autoincrement())
+}
+
+model Lock {
+    id  Int @id @default(autoincrement())
+}
+
+model LockCylinder {
+    id  Int @id @default(autoincrement())
+}
+
+model KeyDefinition {
+    id  Int @id @default(autoincrement())
+}
+
+model KeySystem {
+    id  Int @id @default(autoincrement())
+}
+
+model HardwareProfile {
+    id  Int @id @default(autoincrement())
+}
+
+model KeyCodeRequest {
+    id  Int @id @default(autoincrement())
+}
+
+model Job {
+    id  Int @id @default(autoincrement())
+}
+
+model PhysicalKeyCopy {
+    id  Int @id @default(autoincrement())
+}
+
+model CustomerOrganization {
+    id  Int @id @default(autoincrement())
+}
+
+model AssignmentRecord {
+    id  Int @id @default(autoincrement())
+}
+
+model CurrentKeyOwner {
+    id  Int @id @default(autoincrement())
+}
+
+model StorageLocation {
+    id  Int @id @default(autoincrement())
+}
+
+model Person {
+    id  Int @id @default(autoincrement())
+}
+
+model Codemaster {
+    id  Int @id @default(autoincrement())
+}
+
+model Locksmith {
+    id  Int @id @default(autoincrement())
+}
+
+model TokenAccount {
+    id  Int @id @default(autoincrement())
+}
+
+model TokenTransaction {
+    id  Int @id @default(autoincrement())
+}
+
+model FloorPlanAccessRequest {
+    id  Int @id @default(autoincrement())
+}
+
+model FloorPlanAccessGrant {
+    id  Int @id @default(autoincrement())
+}
+
