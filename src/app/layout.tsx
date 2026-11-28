@@ -2,7 +2,7 @@ import "~/styles/globals.css";
 import "@mantine/core/styles.css"; //Import mandatory mantine default styles
 
 import { type Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Inter, Roboto } from "next/font/google";
 
 import { TRPCReactProvider } from "~/trpc/react";
 import { MantineProvider } from "@mantine/core";
@@ -14,16 +14,23 @@ export const metadata: Metadata = {
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 
-const geist = Geist({
+// Design kit: body = Inter, headings = Roboto (Medium 500 / Bold 700).
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
+  variable: "--font-inter",
+});
+
+const roboto = Roboto({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-roboto",
 });
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geist.variable}`}>
+    <html lang="en" className={`${inter.variable} ${roboto.variable}`}>
       <body>
         <MantineProvider theme={theme}>
           <TRPCReactProvider>{children}</TRPCReactProvider>

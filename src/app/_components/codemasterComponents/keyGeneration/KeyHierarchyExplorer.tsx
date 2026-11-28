@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Badge,
@@ -17,12 +17,17 @@ import {
   Text,
   TextInput,
   Title,
-  UnstyledButton,
 } from "@mantine/core";
 
+import { Bitting } from "~/app/_components/common/ui/Bitting";
 import { genHVKeyCodes } from "~/lib/hold-vary-key-gen";
-import { buildKeyHierarchy, type KeyHierarchyNode } from "~/lib/key-hierarchy";
+import { buildKeyHierarchy, progressionLevels } from "~/lib/key-hierarchy";
 import { checkMasterKeyCode } from "~/lib/input-checkers";
+import {
+  generateProgressionHierarchy,
+  type KeyNode,
+} from "~/lib/progression-key-gen";
+import { KeyTree, RoleChip, type TreeMode } from "./KeyTree";
 
 const HOLD = "H" as const;
 const VARY = "V" as const;
@@ -30,130 +35,47 @@ type HoldVary = typeof HOLD | typeof VARY;
 
 const DEFAULT_PATTERN: HoldVary[] = ["V", "V", "H", "H", "H", "V"];
 
-const varyPositions = (keyCode: string, parent: string): number[] => {
-  const positions: number[] = [];
-  for (let i = 0; i < keyCode.length; i++) {
-    if (keyCode[i] !== parent[i]) positions.push(i);
-  }
-  return positions;
+// "Expand all" walks this many levels deep so a 4k-node tree cannot hang.
+const EXPAND_DEPTH = 3;
+
+const cardStyles = {
+  root: { background: "var(--mantine-color-surface-0)" },
 };
 
-const KeyBittingLabel = ({
-  keyCode,
-  parentCode,
-  isMaster,
-}: {
-  keyCode: string;
-  parentCode: string;
-  isMaster: boolean;
-}) => (
-  <Group gap={6}>
-    <Group gap={1} component="span">
-      {keyCode.split("").map((digit, i) => (
-        <Text
-          key={i}
-          span
-          fw={700}
-          ff="monospace"
-          size="sm"
-          c={isMaster ? "dimmed" : digit !== parentCode[i] ? "blue" : undefined}
-        >
-          {digit}
-        </Text>
-      ))}
-    </Group>
-    {isMaster ? (
-      <Badge size="xs" variant="light" color="violet">
-        Grandmaster
-      </Badge>
-    ) : (
-      <Text size="xs" c="dimmed" span>
-        varies{" "}
-        {varyPositions(keyCode, parentCode)
-          .map((p) => p + 1)
-          .join(", ")}
-      </Text>
-    )}
-  </Group>
-);
-
-// Mantine's Tree (and ScrollArea) call React's useEffectEvent, which the React
-// vendored by Next 15.5 does not export, so the tree is built from primitives.
-function KeyTreeNode({
-  node,
-  parentCode,
-  expanded,
-  onToggle,
-}: {
-  node: KeyHierarchyNode;
-  parentCode: string;
-  expanded: ReadonlySet<string>;
-  onToggle: (keyCode: string) => void;
-}) {
-  const hasChildren = node.children.length > 0;
-  const isExpanded = expanded.has(node.keyCode);
-
-  return (
-    <Box role="treeitem" aria-expanded={hasChildren ? isExpanded : undefined}>
-      <Group gap={4} wrap="nowrap" py={2}>
-        {hasChildren ? (
-          <UnstyledButton
-            onClick={() => onToggle(node.keyCode)}
-            aria-label={`${isExpanded ? "Collapse" : "Expand"} ${node.keyCode}`}
-            w={20}
-            ta="center"
-            c="dimmed"
-          >
-            {isExpanded ? "▾" : "▸"}
-          </UnstyledButton>
-        ) : (
-          <Box w={20} />
-        )}
-        <KeyBittingLabel
-          keyCode={node.keyCode}
-          parentCode={parentCode}
-          isMaster={node.level === 0}
-        />
-        {hasChildren && (
-          <Badge size="xs" variant="outline" color="gray">
-            {node.children.length}
-          </Badge>
-        )}
-      </Group>
-      {hasChildren && isExpanded && (
-        <Box
-          role="group"
-          ml={10}
-          pl={10}
-          style={{
-            borderLeft: "1px solid var(--mantine-color-default-border)",
-          }}
-        >
-          {node.children.map((child) => (
-            <KeyTreeNode
-              key={child.keyCode}
-              node={child}
-              parentCode={node.keyCode}
-              expanded={expanded}
-              onToggle={onToggle}
-            />
-          ))}
-        </Box>
-      )}
-    </Box>
-  );
-}
-
 export function KeyHierarchyExplorer() {
-  const [masterKeyCode, setMasterKeyCode] = useState("012345");
+  const [mode, setMode] = useState<TreeMode>("progression");
+
+  // Progression inputs (CPSTNE-5)
+  const [brand, setBrand] = useState("Schlage");
+  const [pins, setPins] = useState<number>(5);
   const [minDepth, setMinDepth] = useState<number>(0);
   const [maxDepth, setMaxDepth] = useState<number>(9);
-  const [numPins, setNumPins] = useState<number>(6);
   const [macs, setMacs] = useState<number>(7);
+  const [grandmaster, setGrandmaster] = useState("52185");
+  const [progResult, setProgResult] = useState<{
+    brand: string;
+    hierarchy: KeyNode;
+  } | null>(null);
+  const [progErrors, setProgErrors] = useState<string[]>([]);
+  const [progExpanded, setProgExpanded] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
+  const [progQuery, setProgQuery] = useState("");
+
+  // Hold & vary inputs (CPSTNE-6)
+  const [masterKeyCode, setMasterKeyCode] = useState("012345");
+  const [hvMinDepth, setHvMinDepth] = useState<number>(0);
+  const [hvMaxDepth, setHvMaxDepth] = useState<number>(9);
+  const [hvPins, setHvPins] = useState<number>(6);
+  const [hvMacs, setHvMacs] = useState<number>(7);
   const [pattern, setPattern] = useState<HoldVary[]>(DEFAULT_PATTERN);
-  const [errors, setErrors] = useState<string[]>([]);
-  const [tree, setTree] = useState<KeyHierarchyNode | null>(null);
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [hvErrors, setHvErrors] = useState<string[]>([]);
+  const [hvRoot, setHvRoot] = useState<KeyNode | null>(null);
+  const [hvExpanded, setHvExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [hvQuery, setHvQuery] = useState("");
+
+  const [jsonOpen, setJsonOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   // NumberInput emits string values while typing; ignore non-numeric input
   const setNumeric =
@@ -162,11 +84,35 @@ export function KeyHierarchyExplorer() {
       if (!Number.isNaN(parsed)) setter(parsed);
     };
 
+  const levels = useMemo(
+    () => (Number.isInteger(pins) && pins > 0 ? progressionLevels(pins) : []),
+    [pins],
+  );
+
+  const generateProgression = () => {
+    try {
+      const result = generateProgressionHierarchy({
+        brand,
+        pins,
+        depthRange: [minDepth, maxDepth],
+        macs,
+        grandMasterCode: grandmaster,
+        levels,
+      });
+      setProgResult(result);
+      setProgErrors([]);
+      setProgExpanded(new Set([result.hierarchy.code]));
+    } catch (error) {
+      setProgResult(null);
+      setProgErrors([error instanceof Error ? error.message : String(error)]);
+    }
+  };
+
   // Keep one H/V control per pin when the pin count changes
-  const setPins = (pins: number | string) => {
-    const n = typeof pins === "number" ? pins : Number(pins);
+  const setHvPinsCount = (pinsValue: number | string) => {
+    const n = typeof pinsValue === "number" ? pinsValue : Number(pinsValue);
     if (Number.isNaN(n)) return;
-    setNumPins(n);
+    setHvPins(n);
     setPattern((prev) => {
       const next = [...prev];
       while (next.length < n) next.push(VARY);
@@ -174,25 +120,25 @@ export function KeyHierarchyExplorer() {
     });
   };
 
-  const generate = () => {
+  const generateHv = () => {
     const nextErrors: string[] = [];
 
-    if (masterKeyCode.length !== numPins) {
-      nextErrors.push(`Master key code must have exactly ${numPins} bittings`);
+    if (masterKeyCode.length !== hvPins) {
+      nextErrors.push(`Master key code must have exactly ${hvPins} bittings`);
     } else {
-      const check = checkMasterKeyCode(masterKeyCode, minDepth, numPins);
+      const check = checkMasterKeyCode(masterKeyCode, hvMinDepth, hvPins);
       if (!check.isProper) nextErrors.push(check.errorMessage);
     }
     for (const digit of masterKeyCode) {
       const value = Number(digit);
-      if (Number.isNaN(value) || value < minDepth || value > maxDepth) {
+      if (Number.isNaN(value) || value < hvMinDepth || value > hvMaxDepth) {
         nextErrors.push(
-          `Every bitting of the master key code must be between ${minDepth} and ${maxDepth}`,
+          `Every bitting of the master key code must be between ${hvMinDepth} and ${hvMaxDepth}`,
         );
         break;
       }
     }
-    if (pattern.length === numPins) {
+    if (pattern.length === hvPins) {
       if (pattern.every((p) => p === HOLD)) {
         nextErrors.push("Hold & vary pattern must vary at least one position");
       }
@@ -202,223 +148,498 @@ export function KeyHierarchyExplorer() {
     }
 
     if (nextErrors.length > 0) {
-      setErrors(nextErrors);
-      setTree(null);
+      setHvErrors(nextErrors);
+      setHvRoot(null);
       return;
     }
 
-    setErrors([]);
+    setHvErrors([]);
     const codes = genHVKeyCodes(
       masterKeyCode,
-      [minDepth, maxDepth],
-      numPins,
-      macs,
+      [hvMinDepth, hvMaxDepth],
+      hvPins,
+      hvMacs,
       pattern,
     );
-    setTree(buildKeyHierarchy(masterKeyCode, codes));
-    setExpanded(new Set([masterKeyCode]));
+    setHvRoot(buildKeyHierarchy(masterKeyCode, codes));
+    setHvExpanded(new Set([masterKeyCode]));
   };
 
-  const toggleNode = (keyCode: string) =>
+  const tree =
+    mode === "progression" ? (progResult?.hierarchy ?? null) : hvRoot;
+  const query = mode === "progression" ? progQuery : hvQuery;
+  const setQuery = mode === "progression" ? setProgQuery : setHvQuery;
+  const expanded = mode === "progression" ? progExpanded : hvExpanded;
+  const setExpanded = mode === "progression" ? setProgExpanded : setHvExpanded;
+
+  const toggleNode = (code: string) =>
     setExpanded((prev) => {
       const next = new Set(prev);
-      if (!next.delete(keyCode)) next.add(keyCode);
+      if (!next.delete(code)) next.add(code);
       return next;
     });
 
-  // Key codes of every node with children, for "Expand all"
-  const branchKeyCodes = useMemo(() => {
+  // Matches plus the ancestor codes to open so they become visible
+  const search = useMemo(() => {
+    const q = query.trim();
+    if (!tree || !q) return null;
     const codes: string[] = [];
-    const walk = (node: KeyHierarchyNode) => {
-      if (node.children.length > 0) codes.push(node.keyCode);
-      node.children.forEach(walk);
+    const expand = new Set<string>();
+    const walk = (node: KeyNode, path: string[]): void => {
+      if (node.code.includes(q)) {
+        codes.push(node.code);
+        for (const code of path) expand.add(code);
+      }
+      for (const child of node.children) walk(child, [...path, node.code]);
     };
-    if (tree) walk(tree);
-    return codes;
+    walk(tree, []);
+    return { codes, expand };
+  }, [tree, query]);
+
+  const matches = useMemo(() => new Set(search?.codes ?? []), [search]);
+
+  useEffect(() => {
+    if (!search) return;
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      for (const code of search.expand) next.add(code);
+      return next;
+    });
+    const first = search.codes[0];
+    if (first) {
+      document
+        .getElementById(`kh-row-${first}`)
+        ?.scrollIntoView({ block: "center" });
+    }
+    // setExpanded changes identity when the mode switches; that is fine here,
+    // the effect only reacts to search changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  const expandAll = () => {
+    if (!tree) return;
+    const codes: string[] = [];
+    const walk = (node: KeyNode, depth: number) => {
+      if (node.children.length === 0 || depth >= EXPAND_DEPTH) return;
+      codes.push(node.code);
+      for (const child of node.children) walk(child, depth + 1);
+    };
+    walk(tree, 0);
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      for (const code of codes) next.add(code);
+      return next;
+    });
+  };
+
+  const stats = useMemo(() => {
+    if (!tree) return null;
+    let total = 0;
+    let leaves = 0;
+    let submasters = 0;
+    let maxLevel = 0;
+    const walk = (node: KeyNode, depth: number) => {
+      total++;
+      if (node.children.length === 0) leaves++;
+      else if (depth > 0) submasters++;
+      if (depth > maxLevel) maxLevel = depth;
+      for (const child of node.children) walk(child, depth + 1);
+    };
+    walk(tree, 0);
+    return { total, levels: maxLevel + 1, submasters, leaves };
   }, [tree]);
 
-  const keyCount = useMemo(() => {
-    if (!tree) return 0;
-    const count = (node: KeyHierarchyNode): number =>
-      node.children.reduce((acc, c) => acc + count(c), 1);
-    return count(tree);
-  }, [tree]);
+  const json = useMemo(() => {
+    if (mode === "progression") {
+      return progResult ? JSON.stringify(progResult, null, 2) : "";
+    }
+    return hvRoot ? JSON.stringify(hvRoot, null, 2) : "";
+  }, [mode, progResult, hvRoot]);
 
-  const maxLevel = useMemo(() => {
-    if (!tree) return 0;
-    let max = 0;
-    const walk = (node: KeyHierarchyNode) => {
-      max = Math.max(max, node.level);
-      for (const child of node.children) walk(child);
-    };
-    walk(tree);
-    return max;
-  }, [tree]);
+  const copyJson = () => {
+    void navigator.clipboard.writeText(json).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
 
   return (
-    <Grid gap="lg">
-      <Grid.Col span={{ base: 12, md: 4 }}>
-        <Card withBorder padding="lg" radius="md">
-          <Stack gap="md">
-            <Title order={4}>Generation inputs</Title>
-            <TextInput
-              label="Grandmaster key code"
-              description={`${numPins} bittings, adjacent digits alternate even/odd, at least one at the minimum depth`}
-              value={masterKeyCode}
-              onChange={(e) => setMasterKeyCode(e.currentTarget.value)}
-              ff="monospace"
-            />
-            <Group grow>
-              <NumberInput
-                label="Min depth"
-                value={minDepth}
-                min={0}
-                max={9}
-                onChange={setNumeric(setMinDepth)}
-              />
-              <NumberInput
-                label="Max depth"
-                value={maxDepth}
-                min={0}
-                max={9}
-                onChange={setNumeric(setMaxDepth)}
-              />
-            </Group>
-            <Group grow>
-              <NumberInput
-                label="Number of pins"
-                description="Fixed to 6 for Schlage"
-                value={numPins}
-                min={1}
-                max={9}
-                onChange={setPins}
-              />
-              <NumberInput
-                label="MACS"
-                description="Max adjacent cut specification"
-                value={macs}
-                min={0}
-                max={9}
-                onChange={setNumeric(setMacs)}
-              />
-            </Group>
-            <Stack gap={4}>
-              <Text size="sm" fw={500}>
-                Hold &amp; vary pattern
-              </Text>
-              <Text size="xs" c="dimmed">
-                H = hold the master bitting, V = vary. Positions are 1-indexed
-                left to right.
-              </Text>
-              {Array.from({ length: numPins }, (_, i) => (
-                <Group key={i} justify="space-between" gap="xs">
-                  <Text size="sm" c="dimmed">
-                    Pin {i + 1}
-                  </Text>
-                  <SegmentedControl
-                    size="xs"
-                    data={[HOLD, VARY]}
-                    value={pattern[i] ?? VARY}
-                    onChange={(value) =>
-                      setPattern((prev) => {
-                        const next = [...prev];
-                        next[i] = value;
-                        return next;
-                      })
-                    }
-                  />
-                </Group>
-              ))}
-            </Stack>
-            <Button onClick={generate} fullWidth>
-              Generate hierarchy
-            </Button>
-            {errors.length > 0 && (
-              <Alert color="red" title="Invalid inputs" radius="sm">
-                <Stack gap={2}>
-                  {errors.map((error) => (
-                    <Text key={error} size="sm">
-                      {error}
-                    </Text>
-                  ))}
-                </Stack>
-              </Alert>
-            )}
-          </Stack>
-        </Card>
-      </Grid.Col>
+    <Stack gap="lg">
+      <Group justify="space-between" wrap="wrap">
+        <SegmentedControl
+          data={[
+            { value: "progression", label: "Progression" },
+            { value: "hv", label: "Hold & vary" },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
+        <Badge variant="outline" color="navy" radius="full">
+          {mode === "progression" ? "CPSTNE-5 output" : "CPSTNE-6 output"}
+        </Badge>
+      </Group>
 
-      <Grid.Col span={{ base: 12, md: 8 }}>
-        <Card withBorder padding="lg" radius="md">
-          {!tree ? (
-            <Stack gap="xs" py="xl" align="center">
-              <Text c="dimmed">
-                Enter generation inputs and press{" "}
-                <Text span fw={600} component="span">
-                  Generate hierarchy
-                </Text>{" "}
-                to preview the key hierarchy tree.
-              </Text>
-            </Stack>
-          ) : (
+      <Grid gap="lg">
+        <Grid.Col span={{ base: 12, md: 4 }}>
+          <Card withBorder padding="lg" radius="md" styles={cardStyles}>
             <Stack gap="md">
-              <Group justify="space-between" wrap="wrap">
-                <Group gap="sm">
-                  <Title order={4}>Key hierarchy</Title>
-                  <Badge variant="light" color="blue">
-                    {keyCount} keys
-                  </Badge>
-                  <Badge variant="light" color="teal">
-                    {maxLevel + 1} levels
-                  </Badge>
+              <Stack gap={2}>
+                <Title order={4}>
+                  {mode === "progression"
+                    ? "Progression inputs"
+                    : "Hold & vary inputs"}
+                </Title>
+                <Text size="xs" c="dimmed">
+                  Code Master test view
+                </Text>
+              </Stack>
+
+              {mode === "progression" ? (
+                <>
+                  <Group grow>
+                    <TextInput
+                      label="Brand"
+                      value={brand}
+                      onChange={(e) => setBrand(e.currentTarget.value)}
+                    />
+                    <NumberInput
+                      label="Pins"
+                      min={1}
+                      max={9}
+                      value={pins}
+                      onChange={setNumeric(setPins)}
+                    />
+                  </Group>
+                  <Group grow>
+                    <NumberInput
+                      label="Min depth"
+                      min={0}
+                      max={9}
+                      value={minDepth}
+                      onChange={setNumeric(setMinDepth)}
+                    />
+                    <NumberInput
+                      label="Max depth"
+                      min={0}
+                      max={9}
+                      value={maxDepth}
+                      onChange={setNumeric(setMaxDepth)}
+                    />
+                  </Group>
+                  <Group grow>
+                    <NumberInput
+                      label="MACS"
+                      description="Max adjacent cut specification"
+                      min={0}
+                      max={9}
+                      value={macs}
+                      onChange={setNumeric(setMacs)}
+                    />
+                    <TextInput
+                      label="Grandmaster key code"
+                      ff="monospace"
+                      value={grandmaster}
+                      onChange={(e) => setGrandmaster(e.currentTarget.value)}
+                    />
+                  </Group>
+                  <Box
+                    p="sm"
+                    style={{
+                      background: "white",
+                      border: "1px solid var(--mantine-color-gray-3)",
+                      borderRadius: "var(--mantine-radius-md)",
+                    }}
+                  >
+                    <Stack gap={6}>
+                      <Text size="xs" c="dimmed">
+                        {levels.length} levels, contiguous right to left
+                        (ADR-011): level 1 varies pin 1, every deeper level
+                        fixes one more position from the left. Derived by
+                        progressionLevels(pins), not an input.
+                      </Text>
+                      <Group gap={4} wrap="wrap">
+                        {levels.map((positions, k) => (
+                          <Badge
+                            key={k}
+                            size="xs"
+                            variant="outline"
+                            color="navy"
+                          >
+                            L{k + 1} · pin{" "}
+                            {positions.map((p) => p + 1).join(",")}
+                          </Badge>
+                        ))}
+                      </Group>
+                    </Stack>
+                  </Box>
+                  <Button onClick={generateProgression} fullWidth>
+                    Generate hierarchy
+                  </Button>
+                  {progErrors.length > 0 && (
+                    <Alert color="danger" title="Invalid inputs" radius="sm">
+                      <Stack gap={2}>
+                        {progErrors.map((error) => (
+                          <Text key={error} size="sm">
+                            {error}
+                          </Text>
+                        ))}
+                      </Stack>
+                    </Alert>
+                  )}
+                </>
+              ) : (
+                <>
+                  <TextInput
+                    label="Grandmaster key code"
+                    description={`${hvPins} bittings, adjacent digits alternate even/odd, at least one at the minimum depth`}
+                    value={masterKeyCode}
+                    onChange={(e) => setMasterKeyCode(e.currentTarget.value)}
+                    ff="monospace"
+                  />
+                  <Group grow>
+                    <NumberInput
+                      label="Min depth"
+                      min={0}
+                      max={9}
+                      value={hvMinDepth}
+                      onChange={setNumeric(setHvMinDepth)}
+                    />
+                    <NumberInput
+                      label="Max depth"
+                      min={0}
+                      max={9}
+                      value={hvMaxDepth}
+                      onChange={setNumeric(setHvMaxDepth)}
+                    />
+                  </Group>
+                  <Group grow>
+                    <NumberInput
+                      label="Number of pins"
+                      description="Fixed to 6 for Schlage"
+                      min={1}
+                      max={9}
+                      value={hvPins}
+                      onChange={setHvPinsCount}
+                    />
+                    <NumberInput
+                      label="MACS"
+                      description="Max adjacent cut specification"
+                      min={0}
+                      max={9}
+                      value={hvMacs}
+                      onChange={setNumeric(setHvMacs)}
+                    />
+                  </Group>
+                  <Stack gap={4}>
+                    <Text size="sm" fw={500}>
+                      Hold &amp; vary pattern
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      H = hold the master bitting, V = vary. Positions are
+                      1-indexed left to right.
+                    </Text>
+                    {Array.from({ length: hvPins }, (_, i) => (
+                      <Group key={i} justify="space-between" gap="xs">
+                        <Text size="sm" c="dimmed">
+                          Pin {i + 1}
+                        </Text>
+                        <SegmentedControl
+                          size="xs"
+                          data={[HOLD, VARY]}
+                          value={pattern[i] ?? VARY}
+                          onChange={(value) =>
+                            setPattern((prev) => {
+                              const next = [...prev];
+                              next[i] = value;
+                              return next;
+                            })
+                          }
+                        />
+                      </Group>
+                    ))}
+                  </Stack>
+                  <Button onClick={generateHv} fullWidth>
+                    Generate hierarchy
+                  </Button>
+                  {hvErrors.length > 0 && (
+                    <Alert color="danger" title="Invalid inputs" radius="sm">
+                      <Stack gap={2}>
+                        {hvErrors.map((error) => (
+                          <Text key={error} size="sm">
+                            {error}
+                          </Text>
+                        ))}
+                      </Stack>
+                    </Alert>
+                  )}
+                </>
+              )}
+            </Stack>
+          </Card>
+        </Grid.Col>
+
+        <Grid.Col span={{ base: 12, md: 8 }}>
+          <Card withBorder padding="lg" radius="md" styles={cardStyles}>
+            {!tree || !stats ? (
+              <Stack gap="xs" py="xl" align="center">
+                <Text c="dimmed">
+                  Set the inputs and press{" "}
+                  <Text span fw={600} component="span">
+                    Generate hierarchy
+                  </Text>{" "}
+                  to preview the key tree.
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {mode === "progression"
+                    ? "Progression builds a pins + 1 level tree of change keys (CPSTNE-5)."
+                    : "Hold & vary places the master over a flat set of change keys (CPSTNE-6)."}
+                </Text>
+              </Stack>
+            ) : (
+              <Stack gap="md">
+                <Box
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      "repeat(auto-fit, minmax(7.5rem, 1fr))",
+                    gap: "0.75rem",
+                  }}
+                >
+                  {(
+                    [
+                      ["Keys", stats.total],
+                      ["Levels", stats.levels],
+                      ["Submasters", stats.submasters],
+                      ["Change keys", stats.leaves],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <Box
+                      key={label}
+                      ta="center"
+                      py="sm"
+                      style={{
+                        background: "white",
+                        border: "1px solid var(--mantine-color-gray-3)",
+                        borderRadius: "var(--mantine-radius-md)",
+                      }}
+                    >
+                      <Text
+                        span
+                        style={{
+                          fontFamily:
+                            "var(--font-roboto), var(--font-inter), sans-serif",
+                          fontSize: "1.75rem",
+                          fontWeight: 700,
+                          lineHeight: "2.25rem",
+                          display: "block",
+                        }}
+                      >
+                        {value}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        {label}
+                      </Text>
+                    </Box>
+                  ))}
+                </Box>
+
+                <Group justify="space-between" wrap="wrap">
+                  <Group gap="xs">
+                    <Button size="xs" variant="outline" onClick={expandAll}>
+                      Expand all
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      onClick={() => setExpanded(new Set())}
+                    >
+                      Collapse all
+                    </Button>
+                  </Group>
+                  <Group gap="xs">
+                    <TextInput
+                      size="sm"
+                      placeholder="Search a bitting, e.g. 74301"
+                      value={query}
+                      onChange={(e) => setQuery(e.currentTarget.value)}
+                      w={220}
+                      aria-label="Search key tree"
+                    />
+                    {query.trim() && (
+                      <Text size="xs" c="dimmed">
+                        {search
+                          ? `${search.codes.length} match${search.codes.length === 1 ? "" : "es"}`
+                          : "no matches"}
+                      </Text>
+                    )}
+                  </Group>
                 </Group>
+
+                <KeyTree
+                  root={tree}
+                  mode={mode}
+                  expanded={expanded}
+                  onToggle={toggleNode}
+                  query={query.trim()}
+                  matches={matches}
+                />
+
+                <Group gap="lg" wrap="wrap">
+                  <Group gap={6}>
+                    <Bitting value="72185" highlight={[0]} />
+                    <Text size="xs" c="dimmed">
+                      highlighted digits differ from the parent key
+                    </Text>
+                  </Group>
+                  <Group gap={6}>
+                    <RoleChip label="Grandmaster" kind="accent" />
+                    <RoleChip label="Submaster L1" kind="leaf" />
+                    <RoleChip label="Change key" kind="leaf" />
+                    <Text size="xs" c="dimmed">
+                      key role by depth
+                    </Text>
+                  </Group>
+                </Group>
+
+                <Divider />
+
                 <Group gap="xs">
                   <Button
                     size="xs"
-                    variant="subtle"
-                    onClick={() => setExpanded(new Set(branchKeyCodes))}
+                    variant="outline"
+                    onClick={() => setJsonOpen((open) => !open)}
+                    aria-expanded={jsonOpen}
                   >
-                    Expand all
+                    {jsonOpen ? "Hide JSON" : "Show JSON"}
                   </Button>
-                  <Button
-                    size="xs"
-                    variant="subtle"
-                    onClick={() => setExpanded(new Set())}
-                  >
-                    Collapse all
-                  </Button>
+                  {jsonOpen && (
+                    <Button size="xs" variant="outline" onClick={copyJson}>
+                      {copied ? "Copied" : "Copy"}
+                    </Button>
+                  )}
                 </Group>
-              </Group>
-              <Divider />
-              <Box mah={420} role="tree" style={{ overflow: "auto" }}>
-                <KeyTreeNode
-                  node={tree}
-                  parentCode={tree.keyCode}
-                  expanded={expanded}
-                  onToggle={toggleNode}
-                />
-              </Box>
-              <Divider />
-              <Stack gap={4}>
-                <Text size="sm" fw={500}>
-                  Nested JSON output
-                </Text>
-                <JsonInput
-                  readOnly
-                  rows={12}
-                  styles={{ input: { fontSize: "0.75rem" } }}
-                  value={JSON.stringify(tree, null, 2)}
-                  aria-label="Generated key hierarchy JSON"
-                />
-                <Text size="xs" c="dimmed">
-                  Blue bittings differ from the parent key; H positions keep the
-                  grandmaster bitting at every level.
-                </Text>
+                {jsonOpen && (
+                  <Stack gap={4}>
+                    <Text size="xs" c="dimmed">
+                      {mode === "progression"
+                        ? "Full CPSTNE-5 output: { brand, hierarchy }"
+                        : "KeyNode tree: master over its change keys"}
+                    </Text>
+                    <JsonInput
+                      readOnly
+                      rows={14}
+                      ff="monospace"
+                      styles={{ input: { fontSize: "0.75rem" } }}
+                      value={json}
+                      aria-label="Generated key hierarchy JSON"
+                    />
+                  </Stack>
+                )}
               </Stack>
-            </Stack>
-          )}
-        </Card>
-      </Grid.Col>
-    </Grid>
+            )}
+          </Card>
+        </Grid.Col>
+      </Grid>
+    </Stack>
   );
 }
