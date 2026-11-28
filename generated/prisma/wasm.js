@@ -93,54 +93,259 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
-exports.Prisma.PostScalarFieldEnum = {
+exports.Prisma.CustomerOrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  description: 'description',
+  status: 'status',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  createdById: 'createdById'
+  updatedAt: 'updatedAt'
 };
 
-exports.Prisma.AccountScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  type: 'type',
-  provider: 'provider',
-  providerAccountId: 'providerAccountId',
-  refresh_token: 'refresh_token',
-  access_token: 'access_token',
-  expires_at: 'expires_at',
-  token_type: 'token_type',
-  scope: 'scope',
-  id_token: 'id_token',
-  session_state: 'session_state',
-  refresh_token_expires_in: 'refresh_token_expires_in'
-};
-
-exports.Prisma.SessionScalarFieldEnum = {
-  id: 'id',
-  sessionToken: 'sessionToken',
-  userId: 'userId',
-  expires: 'expires'
-};
-
-exports.Prisma.UserScalarFieldEnum = {
+exports.Prisma.PersonScalarFieldEnum = {
   id: 'id',
   name: 'name',
   email: 'email',
-  emailVerified: 'emailVerified',
-  image: 'image'
+  phone: 'phone',
+  createdAt: 'createdAt'
 };
 
-exports.Prisma.VerificationTokenScalarFieldEnum = {
-  identifier: 'identifier',
-  token: 'token',
-  expires: 'expires'
+exports.Prisma.CodemasterScalarFieldEnum = {
+  id: 'id',
+  personId: 'personId'
+};
+
+exports.Prisma.LocksmithScalarFieldEnum = {
+  id: 'id',
+  personId: 'personId'
+};
+
+exports.Prisma.CurrentKeyOwnerScalarFieldEnum = {
+  id: 'id'
+};
+
+exports.Prisma.FacilityScalarFieldEnum = {
+  id: 'id',
+  organizationID: 'organizationID',
+  name: 'name',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.BuildingScalarFieldEnum = {
+  id: 'id',
+  facilityId: 'facilityId',
+  name: 'name',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FloorScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  floorNum: 'floorNum',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DoorScalarFieldEnum = {
+  id: 'id',
+  floorId: 'floorId',
+  label: 'label',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FloorPlanScalarFieldEnum = {
+  id: 'id',
+  floorId: 'floorId',
+  fileReference: 'fileReference',
+  fileVersion: 'fileVersion',
+  fileName: 'fileName',
+  fileType: 'fileType',
+  dimensions: 'dimensions',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DoorMappingScalarFieldEnum = {
+  id: 'id',
+  doorId: 'doorId',
+  floorPlanId: 'floorPlanId',
+  xCoordinate: 'xCoordinate',
+  yCoordinate: 'yCoordinate',
+  placementId: 'placementId',
+  markerType: 'markerType',
+  rotation: 'rotation'
+};
+
+exports.Prisma.LockScalarFieldEnum = {
+  id: 'id',
+  doorId: 'doorId',
+  lockNo: 'lockNo',
+  type: 'type',
+  manufacturer: 'manufacturer',
+  model: 'model',
+  installDate: 'installDate',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.LockCylinderScalarFieldEnum = {
+  id: 'id',
+  lockId: 'lockId',
+  type: 'type',
+  manufacturer: 'manufacturer',
+  model: 'model',
+  installDate: 'installDate',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.CylinderKeyDefinitionScalarFieldEnum = {
+  cylinderId: 'cylinderId',
+  keyDefinitionId: 'keyDefinitionId',
+  configuredAt: 'configuredAt',
+  notes: 'notes'
+};
+
+exports.Prisma.KeyDefinitionScalarFieldEnum = {
+  id: 'id',
+  keySystemId: 'keySystemId',
+  facilityId: 'facilityId',
+  buildingId: 'buildingId',
+  parentKeyDefinitionId: 'parentKeyDefinitionId',
+  keyTag: 'keyTag',
+  keyLevel: 'keyLevel',
+  symbol: 'symbol',
+  encryptedBitting: 'encryptedBitting',
+  bittingFingerprint: 'bittingFingerprint',
+  origin: 'origin',
+  creationDate: 'creationDate',
+  status: 'status'
+};
+
+exports.Prisma.KeySystemScalarFieldEnum = {
+  id: 'id',
+  hardwareProfileId: 'hardwareProfileId',
+  name: 'name',
+  generationMethod: 'generationMethod',
+  progressionPlan: 'progressionPlan',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.HardwareProfileScalarFieldEnum = {
+  id: 'id',
+  manufacturer: 'manufacturer',
+  keyway: 'keyway',
+  pinCount: 'pinCount',
+  codeLength: 'codeLength',
+  depths: 'depths',
+  macs: 'macs',
+  rulesVersions: 'rulesVersions'
+};
+
+exports.Prisma.KeyCodeRequestScalarFieldEnum = {
+  id: 'id',
+  locksmithId: 'locksmithId',
+  keySystemId: 'keySystemId',
+  keyDefinitionId: 'keyDefinitionId',
+  jobId: 'jobId',
+  requestDescription: 'requestDescription',
+  type: 'type',
+  status: 'status',
+  submittedAt: 'submittedAt',
+  fulfilledAt: 'fulfilledAt'
+};
+
+exports.Prisma.JobScalarFieldEnum = {
+  id: 'id',
+  facilityId: 'facilityId',
+  assignedLocksmithId: 'assignedLocksmithId',
+  physicalCopyId: 'physicalCopyId',
+  title: 'title',
+  description: 'description',
+  status: 'status',
+  priority: 'priority',
+  scheduledTime: 'scheduledTime',
+  creationDate: 'creationDate'
+};
+
+exports.Prisma.PhysicalKeyCopyScalarFieldEnum = {
+  id: 'id',
+  keyDefinitionId: 'keyDefinitionId',
+  storageLocationId: 'storageLocationId',
+  inventoryTag: 'inventoryTag',
+  state: 'state',
+  issuedByPersonId: 'issuedByPersonId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AssignmentRecordScalarFieldEnum = {
+  id: 'id',
+  physicalCopyId: 'physicalCopyId',
+  personId: 'personId',
+  issueDate: 'issueDate',
+  dueDate: 'dueDate',
+  returnDate: 'returnDate',
+  assignmentStatus: 'assignmentStatus'
+};
+
+exports.Prisma.StorageLocationScalarFieldEnum = {
+  id: 'id',
+  locationLabel: 'locationLabel'
+};
+
+exports.Prisma.TokenAccountScalarFieldEnum = {
+  id: 'id',
+  locksmithId: 'locksmithId',
+  balance: 'balance',
+  maxTokens: 'maxTokens',
+  lastReplenished: 'lastReplenished',
+  status: 'status'
+};
+
+exports.Prisma.TokenTransactionScalarFieldEnum = {
+  id: 'id',
+  tokenAccountId: 'tokenAccountId',
+  keyCodeRequestId: 'keyCodeRequestId',
+  authorizedByPersonId: 'authorizedByPersonId',
+  codeMasterId: 'codeMasterId',
+  type: 'type',
+  amount: 'amount',
+  date: 'date'
+};
+
+exports.Prisma.FloorPlanAccessRequestScalarFieldEnum = {
+  id: 'id',
+  locksmithId: 'locksmithId',
+  floorPlanId: 'floorPlanId',
+  requestedByPersonId: 'requestedByPersonId',
+  requestDate: 'requestDate',
+  requestReason: 'requestReason',
+  status: 'status',
+  reviewDate: 'reviewDate'
+};
+
+exports.Prisma.FloorPlanAccessGrantScalarFieldEnum = {
+  id: 'id',
+  accessRequestId: 'accessRequestId',
+  codeMasterId: 'codeMasterId',
+  authorizedByPersonId: 'authorizedByPersonId',
+  accessDuration: 'accessDuration',
+  grantDate: 'grantDate',
+  expiryDate: 'expiryDate',
+  revocationDate: 'revocationDate',
+  accessStatus: 'accessStatus'
 };
 
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -153,13 +358,122 @@ exports.Prisma.NullsOrder = {
   last: 'last'
 };
 
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+exports.RecordStatus = exports.$Enums.RecordStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  ARCHIVED: 'ARCHIVED'
+};
+
+exports.KeyLevel = exports.$Enums.KeyLevel = {
+  GRANDMASTER: 'GRANDMASTER',
+  MASTER: 'MASTER',
+  SUBMASTER: 'SUBMASTER',
+  CHANGE: 'CHANGE'
+};
+
+exports.RequestStatus = exports.$Enums.RequestStatus = {
+  SUBMITTED: 'SUBMITTED',
+  PROCESSING: 'PROCESSING',
+  APPROVED: 'APPROVED',
+  CANCELLED: 'CANCELLED',
+  REJECTED: 'REJECTED'
+};
+
+exports.GrantStatus = exports.$Enums.GrantStatus = {
+  ACTIVE: 'ACTIVE',
+  REVOKED: 'REVOKED',
+  EXPIRED: 'EXPIRED'
+};
+
+exports.AssignmentStatus = exports.$Enums.AssignmentStatus = {
+  ASSIGNED: 'ASSIGNED',
+  RETURNED: 'RETURNED',
+  LOST: 'LOST',
+  DAMAGED: 'DAMAGED'
+};
+
+exports.CopyState = exports.$Enums.CopyState = {
+  IN_STOCK: 'IN_STOCK',
+  ISSUE: 'ISSUE',
+  LOST: 'LOST',
+  DESTROYED: 'DESTROYED',
+  RETIRED: 'RETIRED'
+};
+
+exports.JobStatus = exports.$Enums.JobStatus = {
+  OPEN: 'OPEN',
+  SCHEDULED: 'SCHEDULED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.JobPriority = exports.$Enums.JobPriority = {
+  LOW: 'LOW',
+  NORMAL: 'NORMAL',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT'
+};
+
+exports.LockStatus = exports.$Enums.LockStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  REMOVED: 'REMOVED'
+};
+
+exports.CylinderStatus = exports.$Enums.CylinderStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  REMOVED: 'REMOVED'
+};
+
+exports.TokenTransactionType = exports.$Enums.TokenTransactionType = {
+  CREDIT: 'CREDIT',
+  DEBIT: 'DEBIT',
+  ADJUSTMENT: 'ADJUSTMENT',
+  REFUND: 'REFUND'
+};
+
+exports.KeyRequestType = exports.$Enums.KeyRequestType = {
+  CHANGE_KEY: 'CHANGE_KEY',
+  SUB_MASTER: 'SUB_MASTER',
+  MASTER: 'MASTER',
+  GRAND_MASTER: 'GRAND_MASTER',
+  OTHER: 'OTHER'
+};
 
 exports.Prisma.ModelName = {
-  Post: 'Post',
-  Account: 'Account',
-  Session: 'Session',
-  User: 'User',
-  VerificationToken: 'VerificationToken'
+  CustomerOrganization: 'CustomerOrganization',
+  Person: 'Person',
+  Codemaster: 'Codemaster',
+  Locksmith: 'Locksmith',
+  CurrentKeyOwner: 'CurrentKeyOwner',
+  Facility: 'Facility',
+  Building: 'Building',
+  Floor: 'Floor',
+  Door: 'Door',
+  FloorPlan: 'FloorPlan',
+  DoorMapping: 'DoorMapping',
+  Lock: 'Lock',
+  LockCylinder: 'LockCylinder',
+  CylinderKeyDefinition: 'CylinderKeyDefinition',
+  KeyDefinition: 'KeyDefinition',
+  KeySystem: 'KeySystem',
+  HardwareProfile: 'HardwareProfile',
+  KeyCodeRequest: 'KeyCodeRequest',
+  Job: 'Job',
+  PhysicalKeyCopy: 'PhysicalKeyCopy',
+  AssignmentRecord: 'AssignmentRecord',
+  StorageLocation: 'StorageLocation',
+  TokenAccount: 'TokenAccount',
+  TokenTransaction: 'TokenTransaction',
+  FloorPlanAccessRequest: 'FloorPlanAccessRequest',
+  FloorPlanAccessGrant: 'FloorPlanAccessGrant'
 };
 /**
  * Create the Client
@@ -200,7 +514,6 @@ const config = {
     "db"
   ],
   "activeProvider": "postgresql",
-  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {
@@ -209,13 +522,13 @@ const config = {
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Post {\n  id          Int      @id @default(autoincrement())\n  name        String\n  createdAt   DateTime @default(now())\n  updatedAt   DateTime @updatedAt\n  createdById String\n  createdBy   User     @relation(fields: [createdById], references: [id])\n\n  @@index([name])\n}\n\nmodel Account {\n  id                       String  @id @default(cuid())\n  userId                   String\n  type                     String\n  provider                 String\n  providerAccountId        String\n  refresh_token            String?\n  access_token             String?\n  expires_at               Int?\n  token_type               String?\n  scope                    String?\n  id_token                 String?\n  session_state            String?\n  refresh_token_expires_in Int?\n  user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  @@unique([provider, providerAccountId])\n}\n\nmodel Session {\n  id           String   @id @default(cuid())\n  sessionToken String   @unique\n  userId       String\n  expires      DateTime\n  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)\n}\n\nmodel User {\n  id            String    @id @default(cuid())\n  name          String?\n  email         String?   @unique\n  emailVerified DateTime?\n  image         String?\n  accounts      Account[]\n  posts         Post[]\n  sessions      Session[]\n}\n\nmodel VerificationToken {\n  identifier String\n  token      String   @unique\n  expires    DateTime\n\n  @@unique([identifier, token])\n}\n",
-  "inlineSchemaHash": "df7602ba263396cf6313c231e41e88c7073bfad4fba9c119798cb8bdae649a40",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\n/**\n * Tables produced from the finalized EERD diagram. See https://app.diagrams.net/#G1Cpjm2mauy3FzQy8Tcg3Kk1XU4QCgHGLf#%7B%22pageId%22%3A%22uUKCvOEvyJMlZnSNf5so%22%7D for reference.\n */\n\n/**\n * ___________________________________________\n * ENUMS FOR TRACKING STATUS AND STATE TYPES\n * ______________________________________________\n */\n\nenum RecordStatus {\n  ACTIVE\n  INACTIVE\n  ARCHIVED\n}\n\nenum KeyLevel {\n  GRANDMASTER\n  MASTER\n  SUBMASTER\n  CHANGE\n}\n\nenum RequestStatus {\n  SUBMITTED\n  PROCESSING\n  APPROVED\n  CANCELLED\n  REJECTED\n}\n\nenum GrantStatus {\n  ACTIVE\n  REVOKED\n  EXPIRED\n}\n\nenum AssignmentStatus {\n  ASSIGNED\n  RETURNED\n  LOST\n  DAMAGED\n}\n\nenum CopyState {\n  IN_STOCK\n  ISSUE\n  LOST\n  DESTROYED\n  RETIRED\n}\n\nenum JobStatus {\n  OPEN\n  SCHEDULED\n  IN_PROGRESS\n  COMPLETED\n  CANCELLED\n}\n\nenum JobPriority {\n  LOW\n  NORMAL\n  HIGH\n  URGENT\n}\n\nenum LockStatus {\n  ACTIVE\n  INACTIVE\n  REMOVED\n}\n\nenum CylinderStatus {\n  ACTIVE\n  INACTIVE\n  REMOVED\n}\n\nenum TokenTransactionType {\n  CREDIT\n  DEBIT\n  ADJUSTMENT\n  REFUND\n}\n\nenum KeyRequestType {\n  CHANGE_KEY\n  SUB_MASTER\n  MASTER\n  GRAND_MASTER\n  OTHER\n}\n\n/**\n * ___________________________________________\n * ORGANIZATION AND USER TABLES\n * ______________________________________________\n */\n\nmodel CustomerOrganization {\n  id          String       @id @default(uuid()) @db.Uuid\n  name        String\n  description String?\n  status      RecordStatus @default(ACTIVE)\n\n  facilities Facility[]\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Person {\n  id    String  @id @default(uuid()) @db.Uuid\n  name  String\n  email String? @unique\n  phone String?\n\n  locksmithProfile  Locksmith?\n  codeMasterProfile Codemaster?\n\n  assignments    AssignmentRecord[]\n  copiesIssued   PhysicalKeyCopy[]        @relation(\"CopyIssuedBy\")\n  jobsAssigned   Job[]                    @relation(\"AssignedLocksmith\")\n  accessRequests FloorPlanAccessRequest[] @relation(\"AccessRequestedBy\")\n\n  createdAt DateTime @default(now())\n}\n\nmodel Codemaster {\n  id       String @id @default(uuid()) @db.Uuid\n  personId String @unique @db.Uuid\n\n  person Person @relation(fields: [personId], references: [id])\n}\n\nmodel Locksmith {\n  id       String @id @default(uuid()) @db.Uuid\n  personId String @unique @db.Uuid\n\n  person         Person                   @relation(fields: [personId], references: [id])\n  tokenAccount   TokenAccount?\n  keyRequests    KeyCodeRequest[]\n  accessRequests FloorPlanAccessRequest[]\n}\n\nmodel CurrentKeyOwner {\n  id String @id @default(uuid()) @db.Uuid\n}\n\n/**\n * ___________________________________________\n * FACILITY / FLOORPLAN TABLES\n * ______________________________________________\n */\n\nmodel Facility {\n  id             String       @id @default(uuid()) @db.Uuid\n  organizationID String       @db.Uuid\n  name           String\n  status         RecordStatus @default(ACTIVE)\n\n  organization   CustomerOrganization @relation(fields: [organizationID], references: [id])\n  buildings      Building[]\n  jobs           Job[]\n  keyDefinitions KeyDefinition[]\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n}\n\nmodel Building {\n  id         String @id @default(uuid()) @db.Uuid\n  facilityId String @db.Uuid\n  name       String\n\n  facility       Facility        @relation(fields: [facilityId], references: [id])\n  floors         Floor[]\n  keyDefinitions KeyDefinition[]\n\n  createdAt DateTime @default(now())\n}\n\nmodel Floor {\n  id         String @id @default(uuid()) @db.Uuid\n  buildingId String @db.Uuid\n  floorNum   String\n\n  building   Building    @relation(fields: [buildingId], references: [id])\n  doors      Door[]\n  floorPlans FloorPlan[]\n\n  createdAt DateTime @default(now())\n\n  @@unique([buildingId, floorNum])\n}\n\nmodel Door {\n  id      String @id @default(uuid()) @db.Uuid\n  floorId String @db.Uuid\n  label   String\n\n  floor    Floor         @relation(fields: [floorId], references: [id])\n  mappings DoorMapping[]\n  locks    Lock[]\n\n  createdAt DateTime @default(now())\n}\n\n// TODO: Review floorplan attributes, mock attributes at the moment\nmodel FloorPlan {\n  id            String       @id @default(uuid()) @db.Uuid\n  floorId       String       @db.Uuid\n  fileReference String\n  fileVersion   String?\n  fileName      String?\n  fileType      String?\n  dimensions    Json?\n  status        RecordStatus @default(ACTIVE)\n\n  floor          Floor                    @relation(fields: [floorId], references: [id])\n  doorMappings   DoorMapping[]\n  accessRequests FloorPlanAccessRequest[]\n\n  createdAt DateTime @default(now())\n}\n\nmodel DoorMapping {\n  id          String   @id @default(uuid()) @db.Uuid\n  doorId      String   @db.Uuid\n  floorPlanId String   @db.Uuid\n  xCoordinate Decimal  @db.Decimal(10, 4)\n  yCoordinate Decimal  @db.Decimal(10, 4)\n  placementId String?\n  markerType  String?\n  rotation    Decimal? @db.Decimal(7, 2)\n\n  door      Door      @relation(fields: [doorId], references: [id])\n  floorPlan FloorPlan @relation(fields: [floorPlanId], references: [id])\n\n  @@unique([doorId, floorPlanId])\n}\n\n/**\n * ___________________________________________\n * LOCKS / CYLINDER TABLES\n * ______________________________________________\n */\n\nmodel Lock {\n  id           String     @id @default(uuid()) @db.Uuid\n  doorId       String     @db.Uuid\n  lockNo       String?\n  type         String?\n  manufacturer String?\n  model        String?\n  installDate  DateTime?\n  status       LockStatus @default(ACTIVE)\n\n  door      Door           @relation(fields: [doorId], references: [id])\n  cylinders LockCylinder[]\n\n  createdAt DateTime @default(now())\n}\n\nmodel LockCylinder {\n  id           String         @id @default(uuid()) @db.Uuid\n  lockId       String         @db.Uuid\n  type         String?\n  manufacturer String?\n  model        String?\n  installDate  DateTime?\n  status       CylinderStatus @default(ACTIVE)\n\n  lock           Lock                    @relation(fields: [lockId], references: [id])\n  keyDefinitions CylinderKeyDefinition[]\n\n  createdAt DateTime @default(now())\n}\n\n/**\n * ___________________________________________\n * KEY / KEY DEFINITION TABLES\n * ______________________________________________\n */\n\nmodel CylinderKeyDefinition {\n  cylinderId      String   @db.Uuid\n  keyDefinitionId String   @db.Uuid\n  configuredAt    DateTime @default(now())\n  notes           String?\n\n  cylinder      LockCylinder  @relation(fields: [cylinderId], references: [id])\n  keyDefinition KeyDefinition @relation(fields: [keyDefinitionId], references: [id])\n\n  @@id([cylinderId, keyDefinitionId])\n}\n\nmodel KeyDefinition {\n  id                    String  @id @default(uuid()) @db.Uuid\n  keySystemId           String  @db.Uuid\n  facilityId            String? @db.Uuid\n  buildingId            String? @db.Uuid\n  parentKeyDefinitionId String? @db.Uuid\n\n  keyTag             String\n  keyLevel           KeyLevel\n  symbol             String\n  encryptedBitting   String\n  bittingFingerprint String?\n  origin             String?\n  creationDate       DateTime     @default(now())\n  status             RecordStatus @default(ACTIVE)\n\n  keySystem KeySystem @relation(fields: [keySystemId], references: [id])\n  facility  Facility? @relation(fields: [facilityId], references: [id])\n  building  Building? @relation(fields: [buildingId], references: [id])\n\n  parent   KeyDefinition?  @relation(\"KeyHierarchy\", fields: [parentKeyDefinitionId], references: [id])\n  children KeyDefinition[] @relation(\"KeyHierarchy\")\n\n  physicalCopies PhysicalKeyCopy[]\n  cylinders      CylinderKeyDefinition[]\n  requests       KeyCodeRequest[]\n\n  @@unique([keySystemId, keyTag])\n}\n\nmodel KeySystem {\n  id                String       @id @default(uuid()) @db.Uuid\n  hardwareProfileId String       @db.Uuid\n  name              String\n  generationMethod  String?\n  progressionPlan   String?\n  status            RecordStatus @default(ACTIVE)\n\n  hardwareProfile HardwareProfile  @relation(fields: [hardwareProfileId], references: [id])\n  keyDefinitions  KeyDefinition[]\n  requests        KeyCodeRequest[]\n\n  createdAt DateTime @default(now())\n}\n\nmodel HardwareProfile {\n  id            String  @id @default(uuid()) @db.Uuid\n  manufacturer  String?\n  keyway        String?\n  pinCount      Int?\n  codeLength    Int?\n  depths        Json?\n  macs          String?\n  rulesVersions String?\n\n  keySystems KeySystem[]\n}\n\n/**\n * ___________________________________________\n * REQUEST SYSTEM TABLE\n * ______________________________________________\n */\n\nmodel KeyCodeRequest {\n  id              String  @id @default(uuid()) @db.Uuid\n  locksmithId     String  @db.Uuid\n  keySystemId     String  @db.Uuid\n  keyDefinitionId String? @db.Uuid\n  jobId           String? @db.Uuid\n\n  requestDescription String?\n  type               KeyRequestType\n  status             RequestStatus  @default(SUBMITTED)\n  submittedAt        DateTime       @default(now())\n  fulfilledAt        DateTime?\n\n  locksmith      Locksmith      @relation(fields: [locksmithId], references: [id])\n  keySystem      KeySystem      @relation(fields: [keySystemId], references: [id])\n  keyDefinitions KeyDefinition? @relation(fields: [keyDefinitionId], references: [id])\n  job            Job?           @relation(fields: [jobId], references: [id])\n\n  tokenTransaction TokenTransaction?\n}\n\n/**\n * ___________________________________________\n * JOBS & PHYSICAL KEY COPY TABLES\n * ______________________________________________\n */\n\nmodel Job {\n  id                  String  @id @default(uuid()) @db.Uuid\n  facilityId          String  @db.Uuid\n  assignedLocksmithId String? @db.Uuid\n  physicalCopyId      String? @db.Uuid\n\n  title         String\n  description   String?\n  status        JobStatus   @default(OPEN)\n  priority      JobPriority @default(NORMAL)\n  scheduledTime DateTime?\n  creationDate  DateTime    @default(now())\n\n  facility          Facility         @relation(fields: [facilityId], references: [id])\n  assignedLocksmith Person?          @relation(\"AssignedLocksmith\", fields: [assignedLocksmithId], references: [id])\n  physicalCopy      PhysicalKeyCopy? @relation(fields: [physicalCopyId], references: [id])\n  keyRequests       KeyCodeRequest[]\n}\n\nmodel PhysicalKeyCopy {\n  id                String    @id @default(uuid()) @db.Uuid\n  keyDefinitionId   String    @db.Uuid\n  storageLocationId String?   @db.Uuid\n  inventoryTag      String    @unique\n  state             CopyState @default(IN_STOCK)\n  issuedByPersonId  String?   @db.Uuid\n  createdAt         DateTime  @default(now())\n\n  keyDefinition   KeyDefinition    @relation(fields: [keyDefinitionId], references: [id])\n  storageLocation StorageLocation? @relation(fields: [storageLocationId], references: [id])\n  issuedBy        Person?          @relation(\"CopyIssuedBy\", fields: [issuedByPersonId], references: [id])\n\n  assignments AssignmentRecord[]\n  jobs        Job[]\n}\n\nmodel AssignmentRecord {\n  id               String           @id @default(uuid()) @db.Uuid\n  physicalCopyId   String           @db.Uuid\n  personId         String           @db.Uuid\n  issueDate        DateTime         @default(now())\n  dueDate          DateTime?\n  returnDate       DateTime?\n  assignmentStatus AssignmentStatus @default(ASSIGNED)\n\n  physicalCopy PhysicalKeyCopy @relation(fields: [physicalCopyId], references: [id])\n  person       Person          @relation(fields: [personId], references: [id])\n}\n\nmodel StorageLocation {\n  id             String            @id @default(uuid()) @db.Uuid\n  locationLabel  String\n  physicalCopies PhysicalKeyCopy[]\n}\n\n/**\n * ___________________________________________\n * TOKEN / TRANSACTION TABLES\n * ______________________________________________\n */\n\nmodel TokenAccount {\n  id              String       @id @default(uuid()) @db.Uuid\n  locksmithId     String       @unique @db.Uuid\n  balance         Int          @default(0)\n  maxTokens       Int?\n  lastReplenished DateTime?\n  status          RecordStatus @default(ACTIVE)\n\n  locksmith    Locksmith          @relation(fields: [locksmithId], references: [id])\n  transactions TokenTransaction[]\n}\n\nmodel TokenTransaction {\n  id                   String  @id @default(uuid()) @db.Uuid\n  tokenAccountId       String  @db.Uuid\n  keyCodeRequestId     String? @unique @db.Uuid\n  authorizedByPersonId String? @db.Uuid\n  codeMasterId         String? @db.Uuid\n\n  type   TokenTransactionType\n  amount Int\n  date   DateTime             @default(now())\n\n  tokenAccount    TokenAccount    @relation(fields: [tokenAccountId], references: [id])\n  keyCodeRequests KeyCodeRequest? @relation(fields: [keyCodeRequestId], references: [id])\n}\n\n/**\n * ___________________________________________\n * FLOORPLAN ACCESS TABLES\n * ______________________________________________\n */\n\nmodel FloorPlanAccessRequest {\n  id                  String @id @default(uuid()) @db.Uuid\n  locksmithId         String @db.Uuid\n  floorPlanId         String @db.Uuid\n  requestedByPersonId String @db.Uuid\n\n  requestDate   DateTime      @default(now())\n  requestReason String?\n  status        RequestStatus @default(SUBMITTED)\n  reviewDate    DateTime?\n\n  locksmith   Locksmith @relation(fields: [locksmithId], references: [id])\n  floorPlan   FloorPlan @relation(fields: [floorPlanId], references: [id])\n  requestedBy Person    @relation(\"AccessRequestedBy\", fields: [requestedByPersonId], references: [id])\n\n  grant FloorPlanAccessGrant?\n}\n\nmodel FloorPlanAccessGrant {\n  id                   String @id @default(uuid()) @db.Uuid\n  accessRequestId      String @unique @db.Uuid\n  codeMasterId         String @db.Uuid\n  authorizedByPersonId String @db.Uuid\n\n  accessDuration Int?\n  grantDate      DateTime    @default(now())\n  expiryDate     DateTime?\n  revocationDate DateTime?\n  accessStatus   GrantStatus @default(ACTIVE)\n\n  request FloorPlanAccessRequest @relation(fields: [accessRequestId], references: [id])\n}\n",
+  "inlineSchemaHash": "5dba084aadb8da07c74a11060a32924be2d871530d9c3772a5467512087c57a5",
   "copyEngine": true
 }
 config.dirname = '/'
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"Post\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdById\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdBy\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"PostToUser\"}],\"dbName\":null},\"Account\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"type\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"provider\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"providerAccountId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"refresh_token\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"access_token\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expires_at\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"token_type\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"scope\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"id_token\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"session_state\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"refresh_token_expires_in\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"AccountToUser\"}],\"dbName\":null},\"Session\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"sessionToken\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expires\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"SessionToUser\"}],\"dbName\":null},\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"emailVerified\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"image\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"accounts\",\"kind\":\"object\",\"type\":\"Account\",\"relationName\":\"AccountToUser\"},{\"name\":\"posts\",\"kind\":\"object\",\"type\":\"Post\",\"relationName\":\"PostToUser\"},{\"name\":\"sessions\",\"kind\":\"object\",\"type\":\"Session\",\"relationName\":\"SessionToUser\"}],\"dbName\":null},\"VerificationToken\":{\"fields\":[{\"name\":\"identifier\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"token\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expires\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"CustomerOrganization\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"RecordStatus\"},{\"name\":\"facilities\",\"kind\":\"object\",\"type\":\"Facility\",\"relationName\":\"CustomerOrganizationToFacility\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Person\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"phone\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"locksmithProfile\",\"kind\":\"object\",\"type\":\"Locksmith\",\"relationName\":\"LocksmithToPerson\"},{\"name\":\"codeMasterProfile\",\"kind\":\"object\",\"type\":\"Codemaster\",\"relationName\":\"CodemasterToPerson\"},{\"name\":\"assignments\",\"kind\":\"object\",\"type\":\"AssignmentRecord\",\"relationName\":\"AssignmentRecordToPerson\"},{\"name\":\"copiesIssued\",\"kind\":\"object\",\"type\":\"PhysicalKeyCopy\",\"relationName\":\"CopyIssuedBy\"},{\"name\":\"jobsAssigned\",\"kind\":\"object\",\"type\":\"Job\",\"relationName\":\"AssignedLocksmith\"},{\"name\":\"accessRequests\",\"kind\":\"object\",\"type\":\"FloorPlanAccessRequest\",\"relationName\":\"AccessRequestedBy\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Codemaster\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"personId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"person\",\"kind\":\"object\",\"type\":\"Person\",\"relationName\":\"CodemasterToPerson\"}],\"dbName\":null},\"Locksmith\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"personId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"person\",\"kind\":\"object\",\"type\":\"Person\",\"relationName\":\"LocksmithToPerson\"},{\"name\":\"tokenAccount\",\"kind\":\"object\",\"type\":\"TokenAccount\",\"relationName\":\"LocksmithToTokenAccount\"},{\"name\":\"keyRequests\",\"kind\":\"object\",\"type\":\"KeyCodeRequest\",\"relationName\":\"KeyCodeRequestToLocksmith\"},{\"name\":\"accessRequests\",\"kind\":\"object\",\"type\":\"FloorPlanAccessRequest\",\"relationName\":\"FloorPlanAccessRequestToLocksmith\"}],\"dbName\":null},\"CurrentKeyOwner\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"}],\"dbName\":null},\"Facility\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"organizationID\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"RecordStatus\"},{\"name\":\"organization\",\"kind\":\"object\",\"type\":\"CustomerOrganization\",\"relationName\":\"CustomerOrganizationToFacility\"},{\"name\":\"buildings\",\"kind\":\"object\",\"type\":\"Building\",\"relationName\":\"BuildingToFacility\"},{\"name\":\"jobs\",\"kind\":\"object\",\"type\":\"Job\",\"relationName\":\"FacilityToJob\"},{\"name\":\"keyDefinitions\",\"kind\":\"object\",\"type\":\"KeyDefinition\",\"relationName\":\"FacilityToKeyDefinition\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Building\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"facilityId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"facility\",\"kind\":\"object\",\"type\":\"Facility\",\"relationName\":\"BuildingToFacility\"},{\"name\":\"floors\",\"kind\":\"object\",\"type\":\"Floor\",\"relationName\":\"BuildingToFloor\"},{\"name\":\"keyDefinitions\",\"kind\":\"object\",\"type\":\"KeyDefinition\",\"relationName\":\"BuildingToKeyDefinition\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Floor\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"buildingId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"floorNum\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"building\",\"kind\":\"object\",\"type\":\"Building\",\"relationName\":\"BuildingToFloor\"},{\"name\":\"doors\",\"kind\":\"object\",\"type\":\"Door\",\"relationName\":\"DoorToFloor\"},{\"name\":\"floorPlans\",\"kind\":\"object\",\"type\":\"FloorPlan\",\"relationName\":\"FloorToFloorPlan\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Door\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"floorId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"label\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"floor\",\"kind\":\"object\",\"type\":\"Floor\",\"relationName\":\"DoorToFloor\"},{\"name\":\"mappings\",\"kind\":\"object\",\"type\":\"DoorMapping\",\"relationName\":\"DoorToDoorMapping\"},{\"name\":\"locks\",\"kind\":\"object\",\"type\":\"Lock\",\"relationName\":\"DoorToLock\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"FloorPlan\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"floorId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"fileReference\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"fileVersion\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"fileName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"fileType\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"dimensions\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"RecordStatus\"},{\"name\":\"floor\",\"kind\":\"object\",\"type\":\"Floor\",\"relationName\":\"FloorToFloorPlan\"},{\"name\":\"doorMappings\",\"kind\":\"object\",\"type\":\"DoorMapping\",\"relationName\":\"DoorMappingToFloorPlan\"},{\"name\":\"accessRequests\",\"kind\":\"object\",\"type\":\"FloorPlanAccessRequest\",\"relationName\":\"FloorPlanToFloorPlanAccessRequest\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"DoorMapping\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"doorId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"floorPlanId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"xCoordinate\",\"kind\":\"scalar\",\"type\":\"Decimal\"},{\"name\":\"yCoordinate\",\"kind\":\"scalar\",\"type\":\"Decimal\"},{\"name\":\"placementId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"markerType\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"rotation\",\"kind\":\"scalar\",\"type\":\"Decimal\"},{\"name\":\"door\",\"kind\":\"object\",\"type\":\"Door\",\"relationName\":\"DoorToDoorMapping\"},{\"name\":\"floorPlan\",\"kind\":\"object\",\"type\":\"FloorPlan\",\"relationName\":\"DoorMappingToFloorPlan\"}],\"dbName\":null},\"Lock\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"doorId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"lockNo\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"type\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"manufacturer\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"model\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"installDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"LockStatus\"},{\"name\":\"door\",\"kind\":\"object\",\"type\":\"Door\",\"relationName\":\"DoorToLock\"},{\"name\":\"cylinders\",\"kind\":\"object\",\"type\":\"LockCylinder\",\"relationName\":\"LockToLockCylinder\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"LockCylinder\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"lockId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"type\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"manufacturer\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"model\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"installDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"CylinderStatus\"},{\"name\":\"lock\",\"kind\":\"object\",\"type\":\"Lock\",\"relationName\":\"LockToLockCylinder\"},{\"name\":\"keyDefinitions\",\"kind\":\"object\",\"type\":\"CylinderKeyDefinition\",\"relationName\":\"CylinderKeyDefinitionToLockCylinder\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"CylinderKeyDefinition\":{\"fields\":[{\"name\":\"cylinderId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keyDefinitionId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"configuredAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"cylinder\",\"kind\":\"object\",\"type\":\"LockCylinder\",\"relationName\":\"CylinderKeyDefinitionToLockCylinder\"},{\"name\":\"keyDefinition\",\"kind\":\"object\",\"type\":\"KeyDefinition\",\"relationName\":\"CylinderKeyDefinitionToKeyDefinition\"}],\"dbName\":null},\"KeyDefinition\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keySystemId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"facilityId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"buildingId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"parentKeyDefinitionId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keyTag\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keyLevel\",\"kind\":\"enum\",\"type\":\"KeyLevel\"},{\"name\":\"symbol\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"encryptedBitting\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"bittingFingerprint\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"origin\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"creationDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"RecordStatus\"},{\"name\":\"keySystem\",\"kind\":\"object\",\"type\":\"KeySystem\",\"relationName\":\"KeyDefinitionToKeySystem\"},{\"name\":\"facility\",\"kind\":\"object\",\"type\":\"Facility\",\"relationName\":\"FacilityToKeyDefinition\"},{\"name\":\"building\",\"kind\":\"object\",\"type\":\"Building\",\"relationName\":\"BuildingToKeyDefinition\"},{\"name\":\"parent\",\"kind\":\"object\",\"type\":\"KeyDefinition\",\"relationName\":\"KeyHierarchy\"},{\"name\":\"children\",\"kind\":\"object\",\"type\":\"KeyDefinition\",\"relationName\":\"KeyHierarchy\"},{\"name\":\"physicalCopies\",\"kind\":\"object\",\"type\":\"PhysicalKeyCopy\",\"relationName\":\"KeyDefinitionToPhysicalKeyCopy\"},{\"name\":\"cylinders\",\"kind\":\"object\",\"type\":\"CylinderKeyDefinition\",\"relationName\":\"CylinderKeyDefinitionToKeyDefinition\"},{\"name\":\"requests\",\"kind\":\"object\",\"type\":\"KeyCodeRequest\",\"relationName\":\"KeyCodeRequestToKeyDefinition\"}],\"dbName\":null},\"KeySystem\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"hardwareProfileId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"generationMethod\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"progressionPlan\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"RecordStatus\"},{\"name\":\"hardwareProfile\",\"kind\":\"object\",\"type\":\"HardwareProfile\",\"relationName\":\"HardwareProfileToKeySystem\"},{\"name\":\"keyDefinitions\",\"kind\":\"object\",\"type\":\"KeyDefinition\",\"relationName\":\"KeyDefinitionToKeySystem\"},{\"name\":\"requests\",\"kind\":\"object\",\"type\":\"KeyCodeRequest\",\"relationName\":\"KeyCodeRequestToKeySystem\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"HardwareProfile\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"manufacturer\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keyway\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"pinCount\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"codeLength\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"depths\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"macs\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"rulesVersions\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keySystems\",\"kind\":\"object\",\"type\":\"KeySystem\",\"relationName\":\"HardwareProfileToKeySystem\"}],\"dbName\":null},\"KeyCodeRequest\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"locksmithId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keySystemId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keyDefinitionId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"jobId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"requestDescription\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"type\",\"kind\":\"enum\",\"type\":\"KeyRequestType\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"RequestStatus\"},{\"name\":\"submittedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"fulfilledAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"locksmith\",\"kind\":\"object\",\"type\":\"Locksmith\",\"relationName\":\"KeyCodeRequestToLocksmith\"},{\"name\":\"keySystem\",\"kind\":\"object\",\"type\":\"KeySystem\",\"relationName\":\"KeyCodeRequestToKeySystem\"},{\"name\":\"keyDefinitions\",\"kind\":\"object\",\"type\":\"KeyDefinition\",\"relationName\":\"KeyCodeRequestToKeyDefinition\"},{\"name\":\"job\",\"kind\":\"object\",\"type\":\"Job\",\"relationName\":\"JobToKeyCodeRequest\"},{\"name\":\"tokenTransaction\",\"kind\":\"object\",\"type\":\"TokenTransaction\",\"relationName\":\"KeyCodeRequestToTokenTransaction\"}],\"dbName\":null},\"Job\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"facilityId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"assignedLocksmithId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"physicalCopyId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"JobStatus\"},{\"name\":\"priority\",\"kind\":\"enum\",\"type\":\"JobPriority\"},{\"name\":\"scheduledTime\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"creationDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"facility\",\"kind\":\"object\",\"type\":\"Facility\",\"relationName\":\"FacilityToJob\"},{\"name\":\"assignedLocksmith\",\"kind\":\"object\",\"type\":\"Person\",\"relationName\":\"AssignedLocksmith\"},{\"name\":\"physicalCopy\",\"kind\":\"object\",\"type\":\"PhysicalKeyCopy\",\"relationName\":\"JobToPhysicalKeyCopy\"},{\"name\":\"keyRequests\",\"kind\":\"object\",\"type\":\"KeyCodeRequest\",\"relationName\":\"JobToKeyCodeRequest\"}],\"dbName\":null},\"PhysicalKeyCopy\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keyDefinitionId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"storageLocationId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"inventoryTag\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"state\",\"kind\":\"enum\",\"type\":\"CopyState\"},{\"name\":\"issuedByPersonId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"keyDefinition\",\"kind\":\"object\",\"type\":\"KeyDefinition\",\"relationName\":\"KeyDefinitionToPhysicalKeyCopy\"},{\"name\":\"storageLocation\",\"kind\":\"object\",\"type\":\"StorageLocation\",\"relationName\":\"PhysicalKeyCopyToStorageLocation\"},{\"name\":\"issuedBy\",\"kind\":\"object\",\"type\":\"Person\",\"relationName\":\"CopyIssuedBy\"},{\"name\":\"assignments\",\"kind\":\"object\",\"type\":\"AssignmentRecord\",\"relationName\":\"AssignmentRecordToPhysicalKeyCopy\"},{\"name\":\"jobs\",\"kind\":\"object\",\"type\":\"Job\",\"relationName\":\"JobToPhysicalKeyCopy\"}],\"dbName\":null},\"AssignmentRecord\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"physicalCopyId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"personId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"issueDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"dueDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"returnDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"assignmentStatus\",\"kind\":\"enum\",\"type\":\"AssignmentStatus\"},{\"name\":\"physicalCopy\",\"kind\":\"object\",\"type\":\"PhysicalKeyCopy\",\"relationName\":\"AssignmentRecordToPhysicalKeyCopy\"},{\"name\":\"person\",\"kind\":\"object\",\"type\":\"Person\",\"relationName\":\"AssignmentRecordToPerson\"}],\"dbName\":null},\"StorageLocation\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"locationLabel\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"physicalCopies\",\"kind\":\"object\",\"type\":\"PhysicalKeyCopy\",\"relationName\":\"PhysicalKeyCopyToStorageLocation\"}],\"dbName\":null},\"TokenAccount\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"locksmithId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"balance\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"maxTokens\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"lastReplenished\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"RecordStatus\"},{\"name\":\"locksmith\",\"kind\":\"object\",\"type\":\"Locksmith\",\"relationName\":\"LocksmithToTokenAccount\"},{\"name\":\"transactions\",\"kind\":\"object\",\"type\":\"TokenTransaction\",\"relationName\":\"TokenAccountToTokenTransaction\"}],\"dbName\":null},\"TokenTransaction\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"tokenAccountId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"keyCodeRequestId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"authorizedByPersonId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"codeMasterId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"type\",\"kind\":\"enum\",\"type\":\"TokenTransactionType\"},{\"name\":\"amount\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"date\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"tokenAccount\",\"kind\":\"object\",\"type\":\"TokenAccount\",\"relationName\":\"TokenAccountToTokenTransaction\"},{\"name\":\"keyCodeRequests\",\"kind\":\"object\",\"type\":\"KeyCodeRequest\",\"relationName\":\"KeyCodeRequestToTokenTransaction\"}],\"dbName\":null},\"FloorPlanAccessRequest\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"locksmithId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"floorPlanId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"requestedByPersonId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"requestDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"requestReason\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"enum\",\"type\":\"RequestStatus\"},{\"name\":\"reviewDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"locksmith\",\"kind\":\"object\",\"type\":\"Locksmith\",\"relationName\":\"FloorPlanAccessRequestToLocksmith\"},{\"name\":\"floorPlan\",\"kind\":\"object\",\"type\":\"FloorPlan\",\"relationName\":\"FloorPlanToFloorPlanAccessRequest\"},{\"name\":\"requestedBy\",\"kind\":\"object\",\"type\":\"Person\",\"relationName\":\"AccessRequestedBy\"},{\"name\":\"grant\",\"kind\":\"object\",\"type\":\"FloorPlanAccessGrant\",\"relationName\":\"FloorPlanAccessGrantToFloorPlanAccessRequest\"}],\"dbName\":null},\"FloorPlanAccessGrant\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"accessRequestId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"codeMasterId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"authorizedByPersonId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"accessDuration\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"grantDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"expiryDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"revocationDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"accessStatus\",\"kind\":\"enum\",\"type\":\"GrantStatus\"},{\"name\":\"request\",\"kind\":\"object\",\"type\":\"FloorPlanAccessRequest\",\"relationName\":\"FloorPlanAccessGrantToFloorPlanAccessRequest\"}],\"dbName\":null}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = {
   getRuntime: async () => require('./query_engine_bg.js'),

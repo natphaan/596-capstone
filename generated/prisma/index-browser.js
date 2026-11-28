@@ -121,54 +121,259 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
-exports.Prisma.PostScalarFieldEnum = {
+exports.Prisma.CustomerOrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  description: 'description',
+  status: 'status',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  createdById: 'createdById'
+  updatedAt: 'updatedAt'
 };
 
-exports.Prisma.AccountScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  type: 'type',
-  provider: 'provider',
-  providerAccountId: 'providerAccountId',
-  refresh_token: 'refresh_token',
-  access_token: 'access_token',
-  expires_at: 'expires_at',
-  token_type: 'token_type',
-  scope: 'scope',
-  id_token: 'id_token',
-  session_state: 'session_state',
-  refresh_token_expires_in: 'refresh_token_expires_in'
-};
-
-exports.Prisma.SessionScalarFieldEnum = {
-  id: 'id',
-  sessionToken: 'sessionToken',
-  userId: 'userId',
-  expires: 'expires'
-};
-
-exports.Prisma.UserScalarFieldEnum = {
+exports.Prisma.PersonScalarFieldEnum = {
   id: 'id',
   name: 'name',
   email: 'email',
-  emailVerified: 'emailVerified',
-  image: 'image'
+  phone: 'phone',
+  createdAt: 'createdAt'
 };
 
-exports.Prisma.VerificationTokenScalarFieldEnum = {
-  identifier: 'identifier',
-  token: 'token',
-  expires: 'expires'
+exports.Prisma.CodemasterScalarFieldEnum = {
+  id: 'id',
+  personId: 'personId'
+};
+
+exports.Prisma.LocksmithScalarFieldEnum = {
+  id: 'id',
+  personId: 'personId'
+};
+
+exports.Prisma.CurrentKeyOwnerScalarFieldEnum = {
+  id: 'id'
+};
+
+exports.Prisma.FacilityScalarFieldEnum = {
+  id: 'id',
+  organizationID: 'organizationID',
+  name: 'name',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.BuildingScalarFieldEnum = {
+  id: 'id',
+  facilityId: 'facilityId',
+  name: 'name',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FloorScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  floorNum: 'floorNum',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DoorScalarFieldEnum = {
+  id: 'id',
+  floorId: 'floorId',
+  label: 'label',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FloorPlanScalarFieldEnum = {
+  id: 'id',
+  floorId: 'floorId',
+  fileReference: 'fileReference',
+  fileVersion: 'fileVersion',
+  fileName: 'fileName',
+  fileType: 'fileType',
+  dimensions: 'dimensions',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DoorMappingScalarFieldEnum = {
+  id: 'id',
+  doorId: 'doorId',
+  floorPlanId: 'floorPlanId',
+  xCoordinate: 'xCoordinate',
+  yCoordinate: 'yCoordinate',
+  placementId: 'placementId',
+  markerType: 'markerType',
+  rotation: 'rotation'
+};
+
+exports.Prisma.LockScalarFieldEnum = {
+  id: 'id',
+  doorId: 'doorId',
+  lockNo: 'lockNo',
+  type: 'type',
+  manufacturer: 'manufacturer',
+  model: 'model',
+  installDate: 'installDate',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.LockCylinderScalarFieldEnum = {
+  id: 'id',
+  lockId: 'lockId',
+  type: 'type',
+  manufacturer: 'manufacturer',
+  model: 'model',
+  installDate: 'installDate',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.CylinderKeyDefinitionScalarFieldEnum = {
+  cylinderId: 'cylinderId',
+  keyDefinitionId: 'keyDefinitionId',
+  configuredAt: 'configuredAt',
+  notes: 'notes'
+};
+
+exports.Prisma.KeyDefinitionScalarFieldEnum = {
+  id: 'id',
+  keySystemId: 'keySystemId',
+  facilityId: 'facilityId',
+  buildingId: 'buildingId',
+  parentKeyDefinitionId: 'parentKeyDefinitionId',
+  keyTag: 'keyTag',
+  keyLevel: 'keyLevel',
+  symbol: 'symbol',
+  encryptedBitting: 'encryptedBitting',
+  bittingFingerprint: 'bittingFingerprint',
+  origin: 'origin',
+  creationDate: 'creationDate',
+  status: 'status'
+};
+
+exports.Prisma.KeySystemScalarFieldEnum = {
+  id: 'id',
+  hardwareProfileId: 'hardwareProfileId',
+  name: 'name',
+  generationMethod: 'generationMethod',
+  progressionPlan: 'progressionPlan',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.HardwareProfileScalarFieldEnum = {
+  id: 'id',
+  manufacturer: 'manufacturer',
+  keyway: 'keyway',
+  pinCount: 'pinCount',
+  codeLength: 'codeLength',
+  depths: 'depths',
+  macs: 'macs',
+  rulesVersions: 'rulesVersions'
+};
+
+exports.Prisma.KeyCodeRequestScalarFieldEnum = {
+  id: 'id',
+  locksmithId: 'locksmithId',
+  keySystemId: 'keySystemId',
+  keyDefinitionId: 'keyDefinitionId',
+  jobId: 'jobId',
+  requestDescription: 'requestDescription',
+  type: 'type',
+  status: 'status',
+  submittedAt: 'submittedAt',
+  fulfilledAt: 'fulfilledAt'
+};
+
+exports.Prisma.JobScalarFieldEnum = {
+  id: 'id',
+  facilityId: 'facilityId',
+  assignedLocksmithId: 'assignedLocksmithId',
+  physicalCopyId: 'physicalCopyId',
+  title: 'title',
+  description: 'description',
+  status: 'status',
+  priority: 'priority',
+  scheduledTime: 'scheduledTime',
+  creationDate: 'creationDate'
+};
+
+exports.Prisma.PhysicalKeyCopyScalarFieldEnum = {
+  id: 'id',
+  keyDefinitionId: 'keyDefinitionId',
+  storageLocationId: 'storageLocationId',
+  inventoryTag: 'inventoryTag',
+  state: 'state',
+  issuedByPersonId: 'issuedByPersonId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AssignmentRecordScalarFieldEnum = {
+  id: 'id',
+  physicalCopyId: 'physicalCopyId',
+  personId: 'personId',
+  issueDate: 'issueDate',
+  dueDate: 'dueDate',
+  returnDate: 'returnDate',
+  assignmentStatus: 'assignmentStatus'
+};
+
+exports.Prisma.StorageLocationScalarFieldEnum = {
+  id: 'id',
+  locationLabel: 'locationLabel'
+};
+
+exports.Prisma.TokenAccountScalarFieldEnum = {
+  id: 'id',
+  locksmithId: 'locksmithId',
+  balance: 'balance',
+  maxTokens: 'maxTokens',
+  lastReplenished: 'lastReplenished',
+  status: 'status'
+};
+
+exports.Prisma.TokenTransactionScalarFieldEnum = {
+  id: 'id',
+  tokenAccountId: 'tokenAccountId',
+  keyCodeRequestId: 'keyCodeRequestId',
+  authorizedByPersonId: 'authorizedByPersonId',
+  codeMasterId: 'codeMasterId',
+  type: 'type',
+  amount: 'amount',
+  date: 'date'
+};
+
+exports.Prisma.FloorPlanAccessRequestScalarFieldEnum = {
+  id: 'id',
+  locksmithId: 'locksmithId',
+  floorPlanId: 'floorPlanId',
+  requestedByPersonId: 'requestedByPersonId',
+  requestDate: 'requestDate',
+  requestReason: 'requestReason',
+  status: 'status',
+  reviewDate: 'reviewDate'
+};
+
+exports.Prisma.FloorPlanAccessGrantScalarFieldEnum = {
+  id: 'id',
+  accessRequestId: 'accessRequestId',
+  codeMasterId: 'codeMasterId',
+  authorizedByPersonId: 'authorizedByPersonId',
+  accessDuration: 'accessDuration',
+  grantDate: 'grantDate',
+  expiryDate: 'expiryDate',
+  revocationDate: 'revocationDate',
+  accessStatus: 'accessStatus'
 };
 
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -181,13 +386,122 @@ exports.Prisma.NullsOrder = {
   last: 'last'
 };
 
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+exports.RecordStatus = exports.$Enums.RecordStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  ARCHIVED: 'ARCHIVED'
+};
+
+exports.LockStatus = exports.$Enums.LockStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  REMOVED: 'REMOVED'
+};
+
+exports.CylinderStatus = exports.$Enums.CylinderStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  REMOVED: 'REMOVED'
+};
+
+exports.KeyLevel = exports.$Enums.KeyLevel = {
+  GRANDMASTER: 'GRANDMASTER',
+  MASTER: 'MASTER',
+  SUBMASTER: 'SUBMASTER',
+  CHANGE: 'CHANGE'
+};
+
+exports.KeyRequestType = exports.$Enums.KeyRequestType = {
+  CHANGE_KEY: 'CHANGE_KEY',
+  SUB_MASTER: 'SUB_MASTER',
+  MASTER: 'MASTER',
+  GRAND_MASTER: 'GRAND_MASTER',
+  OTHER: 'OTHER'
+};
+
+exports.RequestStatus = exports.$Enums.RequestStatus = {
+  SUBMITTED: 'SUBMITTED',
+  PROCESSING: 'PROCESSING',
+  APPROVED: 'APPROVED',
+  CANCELLED: 'CANCELLED',
+  REJECTED: 'REJECTED'
+};
+
+exports.JobStatus = exports.$Enums.JobStatus = {
+  OPEN: 'OPEN',
+  SCHEDULED: 'SCHEDULED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.JobPriority = exports.$Enums.JobPriority = {
+  LOW: 'LOW',
+  NORMAL: 'NORMAL',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT'
+};
+
+exports.CopyState = exports.$Enums.CopyState = {
+  IN_STOCK: 'IN_STOCK',
+  ISSUE: 'ISSUE',
+  LOST: 'LOST',
+  DESTROYED: 'DESTROYED',
+  RETIRED: 'RETIRED'
+};
+
+exports.AssignmentStatus = exports.$Enums.AssignmentStatus = {
+  ASSIGNED: 'ASSIGNED',
+  RETURNED: 'RETURNED',
+  LOST: 'LOST',
+  DAMAGED: 'DAMAGED'
+};
+
+exports.TokenTransactionType = exports.$Enums.TokenTransactionType = {
+  CREDIT: 'CREDIT',
+  DEBIT: 'DEBIT',
+  ADJUSTMENT: 'ADJUSTMENT',
+  REFUND: 'REFUND'
+};
+
+exports.GrantStatus = exports.$Enums.GrantStatus = {
+  ACTIVE: 'ACTIVE',
+  REVOKED: 'REVOKED',
+  EXPIRED: 'EXPIRED'
+};
 
 exports.Prisma.ModelName = {
-  Post: 'Post',
-  Account: 'Account',
-  Session: 'Session',
-  User: 'User',
-  VerificationToken: 'VerificationToken'
+  CustomerOrganization: 'CustomerOrganization',
+  Person: 'Person',
+  Codemaster: 'Codemaster',
+  Locksmith: 'Locksmith',
+  CurrentKeyOwner: 'CurrentKeyOwner',
+  Facility: 'Facility',
+  Building: 'Building',
+  Floor: 'Floor',
+  Door: 'Door',
+  FloorPlan: 'FloorPlan',
+  DoorMapping: 'DoorMapping',
+  Lock: 'Lock',
+  LockCylinder: 'LockCylinder',
+  CylinderKeyDefinition: 'CylinderKeyDefinition',
+  KeyDefinition: 'KeyDefinition',
+  KeySystem: 'KeySystem',
+  HardwareProfile: 'HardwareProfile',
+  KeyCodeRequest: 'KeyCodeRequest',
+  Job: 'Job',
+  PhysicalKeyCopy: 'PhysicalKeyCopy',
+  AssignmentRecord: 'AssignmentRecord',
+  StorageLocation: 'StorageLocation',
+  TokenAccount: 'TokenAccount',
+  TokenTransaction: 'TokenTransaction',
+  FloorPlanAccessRequest: 'FloorPlanAccessRequest',
+  FloorPlanAccessGrant: 'FloorPlanAccessGrant'
 };
 
 /**

@@ -8,79 +8,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/* Pre-gen models
-
-model Post {
-  id          Int      @id @default(autoincrement())
-  name        String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  createdById String
-  createdBy   User     @relation(fields: [createdById], references: [id])
-
-  @@index([name])
-}
-
-model Account {
-  id                       String  @id @default(cuid())
-  userId                   String
-  type                     String
-  provider                 String
-  providerAccountId        String
-  refresh_token            String?
-  access_token             String?
-  expires_at               Int?
-  token_type               String?
-  scope                    String?
-  id_token                 String?
-  session_state            String?
-  refresh_token_expires_in Int?
-  user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-}
-
-model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  accounts      Account[]
-  posts         Post[]
-  sessions      Session[]
-}
-
-model VerificationToken {
-  identifier String
-  token      String   @unique
-  expires    DateTime
-<<<<<<< HEAD
-
-  @@unique([identifier, token])
-   @unique
-    expires    DateTime
-=======
->>>>>>> a1921708e27fa99364ce7770885957020e155016
-
-  @@unique([identifier, token])
-}
-
-*/
-
 /*
     Tables produced from the finalized EERD diagram. See https://app.diagrams.net/#G1Cpjm2mauy3FzQy8Tcg3Kk1XU4QCgHGLf#%7B%22pageId%22%3A%22uUKCvOEvyJMlZnSNf5so%22%7D for reference.
 */
 
-// ENUMS for tracking states and status types.
+/* ___________________________________________
+
+ENUMS FOR TRACKING STATUS AND STATE TYPES
+______________________________________________*/ 
 
 enum RecordStatus {
     ACTIVE
@@ -103,6 +38,13 @@ enum RequestStatus {
     REJECTED
 }
 
+enum GrantStatus {
+    ACTIVE
+    REVOKED
+    EXPIRED
+}
+
+
 enum AssignmentStatus {
     ASSIGNED
     RETURNED
@@ -110,103 +52,476 @@ enum AssignmentStatus {
     DAMAGED
 }
 
-model Facility {
-    id  Int @id @default(autoincrement())
+enum CopyState {
+    IN_STOCK
+    ISSUE
+    LOST
+    DESTROYED
+    RETIRED
 }
 
-model Building {
-    id  Int @id @default(autoincrement())
+enum JobStatus {
+    OPEN
+    SCHEDULED
+    IN_PROGRESS
+    COMPLETED
+    CANCELLED
 }
 
-model Floor {
-    id  Int @id @default(autoincrement())
+enum JobPriority {
+    LOW
+    NORMAL
+    HIGH
+    URGENT
 }
 
-model Door {
-    id  Int @id @default(autoincrement())
+enum LockStatus {
+    ACTIVE
+    INACTIVE
+    REMOVED
 }
 
-model FloorPlan {
-    id  Int @id @default(autoincrement())
+enum CylinderStatus {
+    ACTIVE
+    INACTIVE
+    REMOVED
 }
 
-model DoorMapping {
-    id  Int @id @default(autoincrement())
+enum TokenTransactionType {
+    CREDIT
+    DEBIT
+    ADJUSTMENT
+    REFUND   
 }
 
-model Lock {
-    id  Int @id @default(autoincrement())
+enum KeyRequestType {
+  CHANGE_KEY
+  SUB_MASTER
+  MASTER
+  GRAND_MASTER
+  OTHER
 }
 
-model LockCylinder {
-    id  Int @id @default(autoincrement())
-}
+/* ___________________________________________
 
-model KeyDefinition {
-    id  Int @id @default(autoincrement())
-}
-
-model KeySystem {
-    id  Int @id @default(autoincrement())
-}
-
-model HardwareProfile {
-    id  Int @id @default(autoincrement())
-}
-
-model KeyCodeRequest {
-    id  Int @id @default(autoincrement())
-}
-
-model Job {
-    id  Int @id @default(autoincrement())
-}
-
-model PhysicalKeyCopy {
-    id  Int @id @default(autoincrement())
-}
+ORGANIZATION AND USER TABLES
+______________________________________________*/ 
 
 model CustomerOrganization {
-    id  Int @id @default(autoincrement())
-}
+    id String @id @default(uuid()) @db.Uuid
+    name String
+    description String?
+    status RecordStatus @default(ACTIVE)
 
-model AssignmentRecord {
-    id  Int @id @default(autoincrement())
-}
+    facilities Facility[]
 
-model CurrentKeyOwner {
-    id  Int @id @default(autoincrement())
-}
-
-model StorageLocation {
-    id  Int @id @default(autoincrement())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 }
 
 model Person {
-    id  Int @id @default(autoincrement())
+   id String @id @default(uuid()) @db.Uuid
+   name String
+   email String? @unique
+   phone String?
+
+   locksmithProfile Locksmith?
+   codeMasterProfile Codemaster?
+
+   assignments AssignmentRecord[]
+   copiesIssued PhysicalKeyCopy[] @relation("CopyIssuedBy")
+   jobsAssigned Job[] @relation("AssignedLocksmith")
+   accessRequests FloorPlanAccessRequest[] @relation("AccessRequestedBy")
+ 
+   createdAt DateTime @default(now())
 }
 
 model Codemaster {
-    id  Int @id @default(autoincrement())
+   id String @id @default(uuid()) @db.Uuid
+   personId String @unique @db.Uuid
+
+   person Person @relation(fields: [personId], references: [id])
 }
 
 model Locksmith {
-    id  Int @id @default(autoincrement())
+   id String @id @default(uuid()) @db.Uuid
+   personId String @unique @db.Uuid
+
+   person Person @relation(fields: [personId], references: [id])
+   tokenAccount TokenAccount?
+   keyRequests KeyCodeRequest[]
+   accessRequests FloorPlanAccessRequest[]
 }
 
+model CurrentKeyOwner {
+   id String @id @default(uuid()) @db.Uuid
+}
+
+/* ___________________________________________
+
+FACILITY / FLOORPLAN TABLES
+______________________________________________*/ 
+
+
+model Facility {
+    id String @id @default(uuid()) @db.Uuid
+    organizationID String @db.Uuid
+    name String
+    status RecordStatus @default(ACTIVE)
+
+    organization CustomerOrganization @relation(fields: [organizationID], references: [id])
+    buildings Building[]
+    jobs Job[]
+    keyDefinitions KeyDefinition[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Building {
+    id String @id @default(uuid()) @db.Uuid
+    facilityId String @db.Uuid
+    name String
+
+    facility Facility @relation(fields: [facilityId], references: [id])
+    floors Floor[]
+    keyDefinitions KeyDefinition[]
+
+    createdAt DateTime @default(now())
+}
+
+model Floor {
+    id String @id @default(uuid()) @db.Uuid
+    buildingId String @db.Uuid
+    floorNum String
+
+    building Building @relation(fields: [buildingId], references: [id])
+    doors Door[]
+    floorPlans FloorPlan[]
+
+    createdAt DateTime @default(now())
+
+    @@unique([buildingId, floorNum])
+}
+
+model Door {
+    id String @id @default(uuid()) @db.Uuid
+    floorId String @db.Uuid
+    label String
+
+    floor Floor @relation(fields: [floorId], references: [id])
+    mappings DoorMapping[]
+    locks Lock[]
+
+    createdAt DateTime @default(now())
+}
+
+// TODO: Review floorplan attributes, mock attributes at the moment
+model FloorPlan {
+    id String @id @default(uuid()) @db.Uuid
+    floorId String @db.Uuid
+    fileReference String
+    fileVersion String?
+    fileName String?
+    fileType String?
+    dimensions Json?
+    status RecordStatus @default(ACTIVE)
+
+    floor Floor @relation(fields: [floorId], references: [id])
+    doorMappings DoorMapping[]
+    accessRequests FloorPlanAccessRequest[]
+
+    createdAt DateTime @default(now())
+}
+
+
+model DoorMapping {
+    id String @id @default(uuid()) @db.Uuid
+    doorId String @db.Uuid
+    floorPlanId String @db.Uuid
+    xCoordinate Decimal @db.Decimal(10, 4)
+    yCoordinate Decimal @db.Decimal(10, 4)
+    placementId String?
+    markerType String?
+    rotation Decimal? @db.Decimal(7, 2)
+
+    door Door @relation(fields: [doorId], references: [id])
+    floorPlan FloorPlan @relation(fields: [floorPlanId], references: [id])
+
+    @@unique([doorId, floorPlanId])
+}
+
+/* ___________________________________________
+
+LOCKS / CYLINDER TABLES
+______________________________________________*/ 
+
+
+model Lock {
+   id String @id @default(uuid()) @db.Uuid
+   doorId String @db.Uuid
+   lockNo String?
+   type String?
+   manufacturer String?
+   model String?
+   installDate DateTime?
+   status LockStatus @default(ACTIVE)
+
+   door Door @relation(fields: [doorId], references: [id])
+   cylinders LockCylinder[]
+
+   createdAt DateTime @default(now())
+}
+
+model LockCylinder {
+   id String @id @default(uuid()) @db.Uuid
+   lockId String @db.Uuid
+   type String?
+   manufacturer String?
+   model String?
+   installDate DateTime?
+   status CylinderStatus @default(ACTIVE)
+
+   lock Lock @relation(fields: [lockId], references: [id])
+   keyDefinitions CylinderKeyDefinition[]
+
+   createdAt DateTime @default(now())
+}
+
+/* ___________________________________________
+
+KEY / KEY DEFINITION TABLES
+______________________________________________*/ 
+
+model CylinderKeyDefinition { // Need this associative entity to figure out which key defs can operate which cylinders
+  cylinderId      String @db.Uuid
+  keyDefinitionId String @db.Uuid
+  configuredAt    DateTime @default(now())
+  notes           String?
+
+  cylinder      LockCylinder @relation(fields: [cylinderId], references: [id])
+  keyDefinition KeyDefinition @relation(fields: [keyDefinitionId], references: [id])
+
+  @@id([cylinderId, keyDefinitionId])
+}
+
+model KeyDefinition {
+   id String @id @default(uuid()) @db.Uuid
+   keySystemId String @db.Uuid
+   facilityId String? @db.Uuid
+   buildingId String? @db.Uuid
+   parentKeyDefinitionId String? @db.Uuid
+
+   keyTag String
+   keyLevel KeyLevel
+   symbol String
+   encryptedBitting String
+   bittingFingerprint String?
+   origin String?
+   creationDate DateTime @default(now())
+   status RecordStatus @default(ACTIVE)
+
+   keySystem KeySystem @relation(fields: [keySystemId], references: [id])
+   facility Facility? @relation(fields: [facilityId], references: [id])
+   building Building? @relation(fields: [buildingId], references: [id])
+
+   parent KeyDefinition? @relation("KeyHierarchy", fields: [parentKeyDefinitionId], references: [id])   
+   children KeyDefinition[] @relation("KeyHierarchy")
+
+   physicalCopies PhysicalKeyCopy[]
+   cylinders CylinderKeyDefinition[]
+   requests KeyCodeRequest[]
+
+   @@unique([keySystemId, keyTag])
+}
+
+model KeySystem {
+   id String @id @default(uuid()) @db.Uuid
+   hardwareProfileId String @db.Uuid
+   name String
+   generationMethod String?
+   progressionPlan String?
+   status RecordStatus @default(ACTIVE)
+
+   hardwareProfile HardwareProfile @relation(fields: [hardwareProfileId], references: [id])
+   keyDefinitions KeyDefinition[]
+   requests KeyCodeRequest[]
+
+   createdAt DateTime @default(now())
+}
+
+model HardwareProfile {
+   id String @id @default(uuid()) @db.Uuid
+   manufacturer String?
+   keyway String?
+   pinCount Int?
+   codeLength Int?
+   depths Json?
+   macs String?
+   rulesVersions String?
+
+   keySystems KeySystem[]
+}
+
+/* ___________________________________________
+
+REQUEST SYSTEM TABLE
+______________________________________________*/ 
+
+
+model KeyCodeRequest {
+   id String @id @default(uuid()) @db.Uuid
+   locksmithId String @db.Uuid
+   keySystemId String @db.Uuid
+   keyDefinitionId String? @db.Uuid
+   jobId String? @db.Uuid
+
+   requestDescription String?
+   type KeyRequestType
+   status RequestStatus @default(SUBMITTED)
+   submittedAt DateTime @default(now())
+   fulfilledAt DateTime?
+
+   locksmith Locksmith @relation(fields: [locksmithId], references: [id])
+   keySystem KeySystem @relation(fields: [keySystemId], references: [id])
+   keyDefinitions KeyDefinition? @relation(fields: [keyDefinitionId], references: [id])
+   job Job? @relation(fields: [jobId], references: [id])
+
+   tokenTransaction TokenTransaction?
+}
+
+/* ___________________________________________
+
+JOBS & PHYSICAL KEY COPY TABLES
+______________________________________________*/ 
+
+
+model Job {
+   id String @id @default(uuid()) @db.Uuid
+   facilityId String @db.Uuid
+   assignedLocksmithId String? @db.Uuid
+   physicalCopyId String? @db.Uuid
+
+   title String
+   description String?
+   status JobStatus @default(OPEN)
+   priority JobPriority @default(NORMAL)
+   scheduledTime DateTime?
+   creationDate DateTime @default(now())
+
+   facility Facility @relation(fields: [facilityId], references: [id])
+   assignedLocksmith Person? @relation("AssignedLocksmith", fields: [assignedLocksmithId], references: [id])
+   physicalCopy PhysicalKeyCopy? @relation(fields: [physicalCopyId], references: [id])
+   keyRequests KeyCodeRequest[]
+}
+
+model PhysicalKeyCopy {
+   id String @id @default(uuid()) @db.Uuid
+   keyDefinitionId String @db.Uuid
+   storageLocationId String? @db.Uuid
+   inventoryTag String @unique
+   state CopyState @default(IN_STOCK)
+   issuedByPersonId String? @db.Uuid
+   createdAt DateTime @default(now())
+
+   keyDefinition KeyDefinition @relation(fields: [keyDefinitionId], references: [id])
+   storageLocation StorageLocation? @relation(fields: [storageLocationId], references: [id])
+   issuedBy Person? @relation("CopyIssuedBy", fields: [issuedByPersonId], references: [id])
+
+   assignments AssignmentRecord[]
+   jobs Job[]
+}
+
+
+model AssignmentRecord {
+   id String @id @default(uuid()) @db.Uuid
+   physicalCopyId String @db.Uuid
+   personId String @db.Uuid
+   issueDate DateTime @default(now())
+   dueDate DateTime?
+   returnDate DateTime?
+   assignmentStatus AssignmentStatus @default(ASSIGNED)
+
+   physicalCopy PhysicalKeyCopy @relation(fields: [physicalCopyId], references: [id])
+   person Person @relation(fields: [personId], references: [id])
+}
+
+
+model StorageLocation {
+   id String @id @default(uuid()) @db.Uuid
+   locationLabel String
+   physicalCopies PhysicalKeyCopy[]
+}
+
+/* ___________________________________________
+
+TOKEN / TRANSACTION TABLES
+______________________________________________*/ 
+
+
 model TokenAccount {
-    id  Int @id @default(autoincrement())
+   id String @id @default(uuid()) @db.Uuid
+   locksmithId String @unique @db.Uuid
+   balance Int @default(0)
+   maxTokens Int?
+   lastReplenished DateTime?
+   status RecordStatus @default(ACTIVE)
+
+   locksmith Locksmith @relation(fields: [locksmithId], references: [id])
+   transactions TokenTransaction[]
 }
 
 model TokenTransaction {
-    id  Int @id @default(autoincrement())
+   id String @id @default(uuid()) @db.Uuid
+   tokenAccountId String @db.Uuid
+   keyCodeRequestId String? @unique @db.Uuid
+   authorizedByPersonId String? @db.Uuid
+   codeMasterId String? @db.Uuid
+
+   type TokenTransactionType
+   amount Int
+   date DateTime @default(now())
+
+   tokenAccount TokenAccount @relation(fields: [tokenAccountId], references: [id])
+   keyCodeRequests KeyCodeRequest? @relation(fields: [keyCodeRequestId], references: [id])
 }
 
+/* ___________________________________________
+
+FLOORPLAN ACCESS TABLES
+______________________________________________*/ 
+
+
 model FloorPlanAccessRequest {
-    id  Int @id @default(autoincrement())
+   id String @id @default(uuid()) @db.Uuid
+   locksmithId String @db.Uuid
+   floorPlanId String @db.Uuid
+   requestedByPersonId String @db.Uuid
+
+   requestDate DateTime @default(now())
+   requestReason String?
+   status RequestStatus @default(SUBMITTED)
+   reviewDate DateTime?
+
+   locksmith Locksmith @relation(fields: [locksmithId], references: [id])
+   floorPlan FloorPlan @relation(fields: [floorPlanId], references: [id])
+   requestedBy Person @relation("AccessRequestedBy", fields: [requestedByPersonId], references: [id])
+
+   grant FloorPlanAccessGrant?
 }
 
 model FloorPlanAccessGrant {
-    id  Int @id @default(autoincrement())
+   id String @id @default(uuid()) @db.Uuid
+   accessRequestId String @unique @db.Uuid
+   codeMasterId String @db.Uuid
+   authorizedByPersonId String @db.Uuid
+
+   accessDuration Int?
+   grantDate DateTime @default(now())
+   expiryDate DateTime?
+   revocationDate DateTime?
+   accessStatus GrantStatus @default(ACTIVE)
+
+   request FloorPlanAccessRequest @relation(fields: [accessRequestId], references: [id])
 }
 
