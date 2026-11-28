@@ -28,6 +28,7 @@ import {
   type KeyNode,
 } from "~/lib/progression-key-gen";
 import { KeyTree, RoleChip, type TreeMode } from "./KeyTree";
+import { monoFontFamily } from "~/styles/theme";
 
 const HOLD = "H" as const;
 const VARY = "V" as const;
@@ -184,7 +185,7 @@ export function KeyHierarchyExplorer() {
     const q = query.trim();
     if (!tree || !q) return null;
     const codes: string[] = [];
-    const expand = new Set<string>();
+    const expand = new Set<string>([tree.code]);
     const walk = (node: KeyNode, path: string[]): void => {
       if (node.code.includes(q)) {
         codes.push(node.code);
@@ -200,11 +201,9 @@ export function KeyHierarchyExplorer() {
 
   useEffect(() => {
     if (!search) return;
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      for (const code of search.expand) next.add(code);
-      return next;
-    });
+    // Replace so narrowing the query closes unrelated branches; the empty
+    // query leaves `expanded` untouched.
+    setExpanded(search.expand);
     const first = search.codes[0];
     if (first) {
       document
@@ -337,7 +336,7 @@ export function KeyHierarchyExplorer() {
                     />
                     <TextInput
                       label="Grandmaster key code"
-                      ff="monospace"
+                      styles={{ input: { fontFamily: monoFontFamily } }}
                       value={grandmaster}
                       onChange={(e) => setGrandmaster(e.currentTarget.value)}
                     />
@@ -352,10 +351,9 @@ export function KeyHierarchyExplorer() {
                   >
                     <Stack gap={6}>
                       <Text size="xs" c="dimmed">
-                        {levels.length} levels, contiguous right to left
-                        (ADR-011): level 1 varies pin 1, every deeper level
-                        fixes one more position from the left. Derived by
-                        progressionLevels(pins), not an input.
+                        {levels.length + 1} levels: grandmaster, then level 1
+                        varies pin 1 and each deeper level varies one more
+                        position, consecutively right to left (ADR-011).
                       </Text>
                       <Group gap={4} wrap="wrap">
                         {levels.map((positions, k) => (
@@ -394,7 +392,7 @@ export function KeyHierarchyExplorer() {
                     description={`${hvPins} bittings, adjacent digits alternate even/odd, at least one at the minimum depth`}
                     value={masterKeyCode}
                     onChange={(e) => setMasterKeyCode(e.currentTarget.value)}
-                    ff="monospace"
+                    styles={{ input: { fontFamily: monoFontFamily } }}
                   />
                   <Group grow>
                     <NumberInput
@@ -592,8 +590,8 @@ export function KeyHierarchyExplorer() {
                     </Text>
                   </Group>
                   <Group gap={6}>
-                    <RoleChip label="Grandmaster" kind="accent" />
-                    <RoleChip label="Submaster L1" kind="leaf" />
+                    <RoleChip label="Grandmaster" kind="master" />
+                    <RoleChip label="Submaster L1" kind="sub" />
                     <RoleChip label="Change key" kind="leaf" />
                     <Text size="xs" c="dimmed">
                       key role by depth

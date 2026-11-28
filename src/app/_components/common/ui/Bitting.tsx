@@ -16,18 +16,30 @@ export function Bitting({
 }) {
   return (
     <Group gap={1} component="span" wrap="nowrap">
-      {[...value].map((depth, position) => (
-        <Text
-          key={position}
-          span
-          ff="monospace"
-          fw={700}
-          size={size}
-          c={highlight.includes(position) ? "blue" : undefined}
-        >
-          {depth}
-        </Text>
-      ))}
+      {[...value].map((depth, position) => {
+        const on = highlight.includes(position);
+        return (
+          <Text
+            key={position}
+            span
+            ff="monospace"
+            fw={700}
+            size={size}
+            c={on ? "black" : undefined}
+            style={
+              on
+                ? {
+                    background: "var(--mantine-color-accent-0)",
+                    borderRadius: "var(--mantine-radius-sm)",
+                    padding: "0 2px",
+                  }
+                : undefined
+            }
+          >
+            {depth}
+          </Text>
+        );
+      })}
     </Group>
   );
 }

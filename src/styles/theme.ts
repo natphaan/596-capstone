@@ -89,6 +89,7 @@ export const theme = createTheme({
     md: "8px",
     lg: "12px",
     xl: "16px",
+    full: "10000px", // kit pill/chip radius
   },
   defaultRadius: "sm",
   // Kit typography: Body 16/24, Body Small & Label 14/20, Caption 12/16.

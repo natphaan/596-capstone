@@ -17,29 +17,39 @@ const varyPositions = (keyCode: string, parent: string): number[] => {
   return positions;
 };
 
+/** Kit Status Chip: full pill, 1px border in the fg color, caption text. */
 export const RoleChip = ({
   label,
   kind,
 }: {
   label: string;
-  kind: "plain" | "accent" | "leaf";
+  kind: "master" | "sub" | "leaf";
 }) => (
   <Box
     style={{
-      borderRadius: "var(--mantine-radius-sm)",
+      borderRadius: "var(--mantine-radius-full)",
       padding: "0 0.5rem",
       fontSize: "0.7rem",
       fontWeight: 500,
       whiteSpace: "nowrap",
-      background: kind === "plain" ? "var(--mantine-color-gray-2)" : "white",
+      background:
+        kind === "master"
+          ? "var(--mantine-color-action-0)"
+          : kind === "sub"
+            ? "var(--mantine-color-accent-0)"
+            : "white",
       color:
-        kind === "plain"
-          ? "var(--mantine-color-dark-6)"
-          : kind === "accent"
-            ? "var(--mantine-color-navy-0)"
+        kind === "master"
+          ? "white"
+          : kind === "sub"
+            ? "var(--mantine-color-black)"
             : "var(--mantine-color-secondary-0)",
       border:
-        kind === "plain" ? "none" : "1px solid var(--mantine-color-accent-0)",
+        kind === "master"
+          ? "1px solid white"
+          : kind === "sub"
+            ? "1px solid var(--mantine-color-black)"
+            : "1px solid var(--mantine-color-line-0)",
     }}
   >
     {label}
@@ -65,7 +75,7 @@ const Chip = ({
       background: matched ? "var(--mantine-color-orange-1)" : "white",
       border: matched
         ? "1px solid var(--mantine-color-orange-5)"
-        : "1px solid var(--mantine-color-gray-3)",
+        : "1px solid var(--mantine-color-line-0)",
       borderRadius: "var(--mantine-radius-sm)",
     }}
   >
@@ -73,15 +83,6 @@ const Chip = ({
       value={child.code}
       highlight={varyPositions(child.code, parentCode)}
     />
-    <Box
-      style={{
-        fontSize: "0.62rem",
-        color: "var(--mantine-color-gray-6)",
-        whiteSpace: "nowrap",
-      }}
-    >
-      change key
-    </Box>
   </Box>
 );
 
@@ -138,7 +139,7 @@ function TreeNode({
         {depth === 0 ? (
           <RoleChip
             label={mode === "progression" ? "Grandmaster" : "Master"}
-            kind="accent"
+            kind="master"
           />
         ) : (
           <RoleChip
@@ -147,7 +148,7 @@ function TreeNode({
                 ? `Submaster L${depth}`
                 : "Change key"
             }
-            kind="leaf"
+            kind={hasChildren && mode === "progression" ? "sub" : "leaf"}
           />
         )}
         {hasChildren && (
@@ -161,7 +162,7 @@ function TreeNode({
           role="group"
           ml={10}
           pl={10}
-          style={{ borderLeft: "1px solid var(--mantine-color-gray-3)" }}
+          style={{ borderLeft: "1px solid var(--mantine-color-line-0)" }}
         >
           {depth === 0 && mode === "hv" ? (
             <ChipGrid
