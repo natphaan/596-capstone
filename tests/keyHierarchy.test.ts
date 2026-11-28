@@ -1,103 +1,94 @@
 import { describe, it, expect } from "vitest";
 
-import {
-  buildKeyHierarchy,
-  type KeyHierarchyNode,
-} from "../src/lib/key-hierarchy";
+import { buildKeyHierarchy, progressionLevels } from "../src/lib/key-hierarchy";
 import { genHVKeyCodes } from "../src/lib/hold-vary-key-gen";
+import {
+  generateProgressionHierarchy,
+  type KeyNode,
+} from "../src/lib/progression-key-gen";
 
-const collect = (node: KeyHierarchyNode, acc: KeyHierarchyNode[] = []) => {
-  acc.push(node);
-  for (const child of node.children) {
-    collect(child, acc);
-  }
-  return acc;
-};
+const pattern = ["V", "V", "H", "H", "H", "V"];
+describe("buildKeyHierarchy (hold & vary, ADR-011)", () => {
+  it("root is the master over a flat, ascending-sorted set of leaf children", () => {
+    const generated = genHVKeyCodes("123456", [0, 9], 6, 7, pattern);
+    const tree = buildKeyHierarchy("123456", generated);
 
-const variedCount = (keyCode: string, master: string) => {
-  let count = 0;
-  for (let i = 0; i < keyCode.length; i++) {
-    if (keyCode[i] !== master[i]) count++;
-  }
-  return count;
-};
-
-describe("buildKeyHierarchy", () => {
-  const master = "123456";
-
-  it("root is the grandmaster key with level 0", () => {
-    const tree = buildKeyHierarchy(master, []);
-    expect(tree).toStrictEqual({ keyCode: master, level: 0, children: [] });
-  });
-
-  it("deduplicates the grandmaster when present in the generated set", () => {
-    const tree = buildKeyHierarchy(master, [master, "123458"]);
-    expect(collect(tree).filter((n) => n.keyCode === master)).toHaveLength(1);
-    expect(tree.children.map((c) => c.keyCode)).toStrictEqual(["123458"]);
-  });
-
-  it("attaches a key to its generated parent with one fewer varied position", () => {
-    // 123408 varies positions 4 and 5; restoring 5 gives 123406, which exists
-    const tree = buildKeyHierarchy(master, ["123406", "123408"]);
-    expect(tree.children.map((c) => c.keyCode)).toStrictEqual(["123406"]);
-    const parent = tree.children[0]!;
-    expect(parent.level).toBe(1);
-    expect(parent.children.map((c) => c.keyCode)).toStrictEqual(["123408"]);
-    expect(parent.children[0]!.level).toBe(2);
-  });
-
-  it("skips to the nearest existing ancestor when the natural parent is filtered out", () => {
-    // Natural parent of 123408 is 123406; it is absent, so fall back to master
-    const tree = buildKeyHierarchy(master, ["123408"]);
-    expect(tree.children.map((c) => c.keyCode)).toStrictEqual(["123408"]);
-    expect(tree.children[0]!.level).toBe(1);
-  });
-
-  it("throws for codes that do not match the grandmaster length", () => {
-    expect(() => buildKeyHierarchy(master, ["12345"])).toThrow(
-      "Key code 12345 does not have 6 bittings",
+    expect(tree.code).toBe("123456");
+    expect(tree.children.every((c) => c.children.length === 0)).toBe(true);
+    // genHVKeyCodes currently also returns the master (CPSTNE-6 bug).
+    expect(tree.children.map((c) => c.code)).toStrictEqual(
+      [...generated].filter((c) => c !== "123456").sort(),
     );
   });
 
-  it("produces a valid tree from the full hold & vary output", () => {
-    const codes = genHVKeyCodes("123456", [0, 9], 6, 7, [
-      "V",
-      "V",
-      "H",
-      "H",
-      "H",
-      "V",
-    ]);
-    const tree = buildKeyHierarchy("123456", codes);
-    const nodes = collect(tree);
+  it("deduplicates the master when it appears in the input", () => {
+    const tree = buildKeyHierarchy("123456", ["123456", "123458"]);
+    expect(tree.children.map((c) => c.code)).toStrictEqual(["123458"]);
+  });
 
-    // Every generated code appears exactly once, plus the root. The
-    // generator's set can contain the grandmaster itself (the increment
-    // ladder passes back through it), so the root is deduplicated.
-    expect(nodes).toHaveLength(new Set([...codes, "123456"]).size);
-    const keyCodeCounts = new Map<string, number>();
-    for (const node of nodes) {
-      keyCodeCounts.set(
-        node.keyCode,
-        (keyCodeCounts.get(node.keyCode) ?? 0) + 1,
-      );
-    }
-    for (const code of codes) {
-      expect(keyCodeCounts.get(code)).toBe(1);
-    }
+  it("throws for codes that do not match the master length", () => {
+    expect(() => buildKeyHierarchy("123456", ["12345"])).toThrow(
+      "Key code 12345 does not have 6 bittings",
+    );
+  });
+});
 
-    // Tree invariant: a node's parent varies strictly fewer positions, and
-    // each node's level equals its parent's level + 1
-    const check = (node: KeyHierarchyNode) => {
+describe("progressionLevels", () => {
+  it("varies positions 0..pins-1, one per level", () => {
+    expect(progressionLevels(5)).toStrictEqual([[0], [1], [2], [3], [4]]);
+  });
+
+  it("rejects 0 pins", () => {
+    expect(() => progressionLevels(0)).toThrow();
+  });
+});
+
+describe("progression hierarchy with progressionLevels (ADR-011)", () => {
+  const levels = progressionLevels(5);
+  const { hierarchy } = generateProgressionHierarchy({
+    brand: "Schlage",
+    pins: 5,
+    depthRange: [0, 9],
+    macs: 7,
+    grandMasterCode: "52185",
+    levels,
+  });
+
+  it("contains the client example path 52185 -> 72185 -> 74185 -> 74385 -> 74305 -> 74301", () => {
+    const path = ["52185", "72185", "74185", "74385", "74305", "74301"];
+    let node = hierarchy;
+    expect(node.code).toBe(path[0]);
+    for (const code of path.slice(1)) {
+      node = node.children.find((c) => c.code === code)!;
+      expect(node, `missing ${code} in path`).toBeDefined();
+    }
+  });
+
+  it("every root-to-leaf path has 6 nodes", () => {
+    const check = (node: KeyNode, depth: number) => {
+      if (node.children.length === 0) {
+        expect(depth).toBe(6);
+        return;
+      }
+      for (const child of node.children) check(child, depth + 1);
+    };
+    check(hierarchy, 1);
+  });
+
+  it("each child differs from its parent at exactly the position assigned to that depth", () => {
+    const check = (node: KeyNode, depth: number) => {
       for (const child of node.children) {
-        expect(variedCount(child.keyCode, "123456")).toBeGreaterThan(
-          variedCount(node.keyCode, "123456"),
+        const diff = [...child.code].filter(
+          (cut, i) => cut !== node.code[i],
+        ).length;
+        expect(diff).toBe(1);
+        const position = [...child.code].findIndex(
+          (cut, i) => cut !== node.code[i],
         );
-        expect(child.level).toBe(node.level + 1);
-        check(child);
+        expect(levels[depth]).toStrictEqual([position]);
+        check(child, depth + 1);
       }
     };
-    expect(variedCount(tree.keyCode, "123456")).toBe(0);
-    check(tree);
+    check(hierarchy, 0);
   });
 });
