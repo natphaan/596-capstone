@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Badge,
@@ -35,9 +35,6 @@ const VARY = "V" as const;
 type HoldVary = typeof HOLD | typeof VARY;
 
 const DEFAULT_PATTERN: HoldVary[] = ["V", "V", "H", "H", "H", "V"];
-
-// "Expand all" walks this many levels deep so a 4k-node tree cannot hang.
-const EXPAND_DEPTH = 3;
 
 const cardStyles = {
   root: { background: "var(--mantine-color-surface-0)" },
@@ -77,6 +74,11 @@ export function KeyHierarchyExplorer() {
 
   const [jsonOpen, setJsonOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Expansion captured when a search starts, restored when it clears.
+  const preSearch = useRef<Record<TreeMode, ReadonlySet<string> | null>>({
+    progression: null,
+    hv: null,
+  });
 
   // NumberInput emits string values while typing; ignore non-numeric input
   const setNumeric =
@@ -200,9 +202,19 @@ export function KeyHierarchyExplorer() {
   const matches = useMemo(() => new Set(search?.codes ?? []), [search]);
 
   useEffect(() => {
+    if (!tree) return;
+    const q = query.trim();
+    if (!q) {
+      const saved = preSearch.current[mode];
+      if (saved) {
+        setExpanded(saved);
+        preSearch.current[mode] = null;
+      }
+      return;
+    }
     if (!search) return;
-    // Replace so narrowing the query closes unrelated branches; the empty
-    // query leaves `expanded` untouched.
+    preSearch.current[mode] ??= expanded;
+    // Replace so narrowing the query closes unrelated branches.
     setExpanded(search.expand);
     const first = search.codes[0];
     if (first) {
@@ -218,17 +230,13 @@ export function KeyHierarchyExplorer() {
   const expandAll = () => {
     if (!tree) return;
     const codes: string[] = [];
-    const walk = (node: KeyNode, depth: number) => {
-      if (node.children.length === 0 || depth >= EXPAND_DEPTH) return;
+    const walk = (node: KeyNode): void => {
+      if (node.children.length === 0) return;
       codes.push(node.code);
-      for (const child of node.children) walk(child, depth + 1);
+      for (const child of node.children) walk(child);
     };
-    walk(tree, 0);
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      for (const code of codes) next.add(code);
-      return next;
-    });
+    walk(tree);
+    setExpanded(new Set(codes));
   };
 
   const stats = useMemo(() => {
@@ -590,12 +598,24 @@ export function KeyHierarchyExplorer() {
                     </Text>
                   </Group>
                   <Group gap={6}>
-                    <RoleChip label="Grandmaster" kind="master" />
-                    <RoleChip label="Submaster L1" kind="sub" />
-                    <RoleChip label="Change key" kind="leaf" />
-                    <Text size="xs" c="dimmed">
-                      key role by depth
-                    </Text>
+                    {mode === "progression" ? (
+                      <>
+                        <RoleChip label="Grandmaster" kind="master" />
+                        <RoleChip label="Submaster L1" kind="sub" />
+                        <RoleChip label="Change key" kind="leaf" />
+                        <Text size="xs" c="dimmed">
+                          key role by depth
+                        </Text>
+                      </>
+                    ) : (
+                      <>
+                        <RoleChip label="Master" kind="master" />
+                        <RoleChip label="Change key" kind="leaf" />
+                        <Text size="xs" c="dimmed">
+                          flat master over change keys
+                        </Text>
+                      </>
+                    )}
                   </Group>
                 </Group>
 

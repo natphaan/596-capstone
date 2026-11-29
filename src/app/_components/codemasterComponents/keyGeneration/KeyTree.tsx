@@ -66,6 +66,7 @@ const Chip = ({
   matched: boolean;
 }) => (
   <Box
+    id={`kh-row-${child.code}`}
     style={{
       display: "flex",
       alignItems: "center",
@@ -152,7 +153,7 @@ function TreeNode({
           />
         )}
         {hasChildren && (
-          <Text size="xs" c="dimmed" span>
+          <Text size="xs" c="dimmed" span style={{ whiteSpace: "nowrap" }}>
             {node.children.length} keys
           </Text>
         )}
@@ -204,7 +205,7 @@ function ChipGrid({
   matches: ReadonlySet<string>;
 }) {
   const [visible, setVisible] = useState(CHIP_CHUNK);
-  const shown = Math.min(items.length, visible);
+  const shown = query ? items.length : Math.min(items.length, visible);
   return (
     <>
       <Box
