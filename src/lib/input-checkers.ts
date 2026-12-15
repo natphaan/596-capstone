@@ -10,7 +10,7 @@
  */
 
 import { emailRegex, nameRegex, usernameRegex } from "./regexes";
-import { isEven } from "./helpers";
+import { isEven, isInteger } from "./helpers";
 
 export const checkName = (
   input: string,
@@ -135,46 +135,54 @@ export const checkEmail = (
   };
 };
 
+// Returns true if master key code has no errors in it, and a string array of the warning messages which the keycode triggers (can be empty an array).
+// Returns false if there was an error encountered and a string array of the error message that caused it.
 export const checkMasterKeyCode = (
   masterKeyCode: string,
   minDepth: number,
   numPins: number,
-): { isProper: false; errorMessage: string } | { isProper: true } => {
+):
+  | { noErrors: false; errorMessages: string[] }
+  | { noErrors: true; warningMessages: string[] } => {
+  const errorMessages: Array<string> = [];
   let previousDigitEven: boolean | undefined;
   let minDepthReqMet = false;
 
+  if (!isInteger(masterKeyCode)) {
+    errorMessages.push("Error: Master key must be an integer");
+    return { noErrors: false, errorMessages: errorMessages };
+  }
   const keyCodeDigits = masterKeyCode.split("").map(Number);
 
   if (keyCodeDigits.length != numPins) {
-    return { isProper: false, errorMessage: "Invalid master key code size" };
+    errorMessages.push("Error: Master key has the wrong number of digits");
+    return { noErrors: false, errorMessages: errorMessages };
   }
 
   for (const digit of keyCodeDigits) {
-    // Must enforce that grandmaster key code alternates between even and odd (starting even or odd doesn't matter)
+    // Check that grandmaster key code alternates between even and odd (starting even or odd doesn't matter)
     if (
       previousDigitEven !== undefined &&
       previousDigitEven === isEven(digit)
     ) {
-      return {
-        isProper: false,
-        errorMessage:
-          "Adjacent digits in the master key code must alternate between even and odd",
-      };
+      errorMessages.push(
+        "Warning: Adjacent digits in the master key code should alternate between even and odd",
+      );
+      break;
     }
     previousDigitEven = isEven(digit);
+  }
 
-    // Must enforce that grandmaster key code has at least 1 bitting of the minimum depth
+  for (const digit of keyCodeDigits) {
+    // Check that grandmaster key code has at least 1 bitting of the minimum depth
     if (digit === minDepth) {
       minDepthReqMet = true;
     }
   }
   if (!minDepthReqMet) {
-    return {
-      isProper: false,
-      errorMessage:
-        "Master key code must have at least one bitting of the minimum depth",
-    };
+    errorMessages.push(
+      "Warning: Master key code should have at least one bitting of the minimum depth",
+    );
   }
-
-  return { isProper: true };
+  return { noErrors: true, warningMessages: errorMessages };
 };

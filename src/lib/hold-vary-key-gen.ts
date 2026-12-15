@@ -1,4 +1,4 @@
-import { isEven } from "./helpers.ts";
+import { isEven } from "./helpers";
 
 /*
 Returns a set of all viable key codes using the hold and vary key generation method, EXCEPT for the grandmaster key.
@@ -64,7 +64,9 @@ export function genHVKeyCodes(
       for (const digit of keyCode) {
         keyCodeString += digit.toString();
       }
-      keyCodes.add(keyCodeString);
+      if (keyCodeString !== grandmasterKeyCode) {
+        keyCodes.add(keyCodeString);
+      }
     }
     // Increment rightmost vary pin by 2
     keyCode[varyPinNumbers.at(-1)!]! += 2;
@@ -89,5 +91,3 @@ export function genHVKeyCodes(
   }
   return keyCodes;
 }
-
-//genHVKeyCodes("123456", [0,9], 6, 7, ["V","V","H","H","H","V"]).forEach(k => console.log(k))

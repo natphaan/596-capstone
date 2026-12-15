@@ -16,3 +16,7 @@ export const dbTimeToPrettyString = (date: Date) =>
 export function isEven(num: number) {
   return num % 2 === 0;
 }
+
+export function isInteger(value: string): boolean {
+  return !isNaN(Number(value)) && value.trim() !== "";
+}

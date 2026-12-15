@@ -6,13 +6,23 @@ describe("Test for grandmaster key code restrictions checking function", () => {
   const depthRange: [number, number] = [0, 9];
   let grandmasterKeyCode = "123456";
 
+  it("keycode that is not an integer", () => {
+    grandmasterKeyCode = "12b45a";
+    expect(
+      checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
+    ).toStrictEqual({
+      errorMessages: ["Error: Master key must be an integer"],
+      noErrors: false,
+    });
+  });
+
   it("key code that is too short", () => {
     grandmasterKeyCode = "12345";
     expect(
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
-      errorMessage: "Invalid master key code size",
-      isProper: false,
+      errorMessages: ["Error: Master key has the wrong number of digits"],
+      noErrors: false,
     });
   });
 
@@ -21,8 +31,8 @@ describe("Test for grandmaster key code restrictions checking function", () => {
     expect(
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
-      errorMessage: "Invalid master key code size",
-      isProper: false,
+      errorMessages: ["Error: Master key has the wrong number of digits"],
+      noErrors: false,
     });
   });
 
@@ -31,9 +41,10 @@ describe("Test for grandmaster key code restrictions checking function", () => {
     expect(
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
-      errorMessage:
-        "Master key code must have at least one bitting of the minimum depth",
-      isProper: false,
+      warningMessages: [
+        "Warning: Master key code should have at least one bitting of the minimum depth",
+      ],
+      noErrors: true,
     });
   });
 
@@ -42,9 +53,23 @@ describe("Test for grandmaster key code restrictions checking function", () => {
     expect(
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
-      errorMessage:
-        "Adjacent digits in the master key code must alternate between even and odd",
-      isProper: false,
+      warningMessages: [
+        "Warning: Adjacent digits in the master key code should alternate between even and odd",
+      ],
+      noErrors: true,
+    });
+  });
+
+  it("key without alternating even/odd digits warning and minimum depth warning", () => {
+    grandmasterKeyCode = "112346";
+    expect(
+      checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
+    ).toStrictEqual({
+      warningMessages: [
+        "Warning: Adjacent digits in the master key code should alternate between even and odd",
+        "Warning: Master key code should have at least one bitting of the minimum depth",
+      ],
+      noErrors: true,
     });
   });
 
@@ -53,7 +78,8 @@ describe("Test for grandmaster key code restrictions checking function", () => {
     expect(
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
-      isProper: true,
+      warningMessages: [],
+      noErrors: true,
     });
   });
 });
