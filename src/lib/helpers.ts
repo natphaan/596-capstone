@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { integerRegex } from "./regexes";
 
 /**
  * A collection of reusable functions that
@@ -18,5 +19,5 @@ export function isEven(num: number) {
 }
 
 export function isInteger(value: string): boolean {
-  return !isNaN(Number(value)) && value.trim() !== "";
+  return integerRegex.test(value);
 }

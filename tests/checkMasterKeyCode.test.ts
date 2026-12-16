@@ -7,7 +7,7 @@ describe("Test for grandmaster key code restrictions checking function", () => {
   let grandmasterKeyCode = "123456";
 
   it("keycode that is not an integer", () => {
-    grandmasterKeyCode = "12b45a";
+    grandmasterKeyCode = "12b4.5";
     expect(
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
