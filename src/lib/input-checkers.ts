@@ -142,21 +142,25 @@ export const checkMasterKeyCode = (
   minDepth: number,
   numPins: number,
 ):
-  | { noErrors: false; errorMessages: string[] }
+  | { noErrors: false; errorMessage: string }
   | { noErrors: true; warningMessages: string[] } => {
   const errorMessages: Array<string> = [];
   let previousDigitEven: boolean | undefined;
   let minDepthReqMet = false;
 
   if (!isInteger(masterKeyCode)) {
-    errorMessages.push("Error: Master key must be an integer");
-    return { noErrors: false, errorMessages: errorMessages };
+    return {
+      noErrors: false,
+      errorMessage: "Error: Master key must be an integer",
+    };
   }
   const keyCodeDigits = masterKeyCode.split("").map(Number);
 
   if (keyCodeDigits.length != numPins) {
-    errorMessages.push("Error: Master key has the wrong number of digits");
-    return { noErrors: false, errorMessages: errorMessages };
+    return {
+      noErrors: false,
+      errorMessage: "Error: Master key has the wrong number of digits",
+    };
   }
 
   for (const digit of keyCodeDigits) {
@@ -166,7 +170,7 @@ export const checkMasterKeyCode = (
       previousDigitEven === isEven(digit)
     ) {
       errorMessages.push(
-        "Warning: Adjacent digits in the master key code should alternate between even and odd",
+        "Adjacent digits in the master key code should alternate between even and odd",
       );
       break;
     }
@@ -181,7 +185,7 @@ export const checkMasterKeyCode = (
   }
   if (!minDepthReqMet) {
     errorMessages.push(
-      "Warning: Master key code should have at least one bitting of the minimum depth",
+      "Master key code should have at least one bitting of the minimum depth",
     );
   }
   return { noErrors: true, warningMessages: errorMessages };
