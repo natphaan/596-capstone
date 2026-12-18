@@ -172,7 +172,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/nathanphan/Desktop/596 Capstone/generated/prisma",
+      "value": "C:\\Users\\nicpa\\WebstormProjects\\596-capstone\\generated\\prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -181,17 +181,16 @@ const config = {
     "binaryTargets": [
       {
         "fromEnvVar": null,
-        "value": "darwin-arm64",
+        "value": "windows",
         "native": true
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/nathanphan/Desktop/596 Capstone/prisma/schema.prisma",
+    "sourceFilePath": "C:\\Users\\nicpa\\WebstormProjects\\596-capstone\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null,
-    "schemaEnvPath": "../../.env"
+    "rootEnvPath": null
   },
   "relativePath": "../../prisma",
   "clientVersion": "6.19.3",
