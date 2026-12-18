@@ -29,6 +29,7 @@ import {
 } from "~/lib/progression-key-gen";
 import { KeyTree, RoleChip, type TreeMode } from "./KeyTree";
 import { monoFontFamily } from "~/styles/theme";
+import { ConfirmDialog } from "~/app/_components/common/ui/ConfirmDialog";
 
 const HOLD = "H" as const;
 const VARY = "V" as const;
@@ -68,6 +69,8 @@ export function KeyHierarchyExplorer() {
   const [hvMacs, setHvMacs] = useState<number>(7);
   const [pattern, setPattern] = useState<HoldVary[]>(DEFAULT_PATTERN);
   const [hvErrors, setHvErrors] = useState<string[]>([]);
+  const [hvWarnings, setHvWarnings] = useState<string[]>([]);
+  const [hvWarningsDialogOpen, setHvWarningsDialogOpen] = useState(false);
   const [hvRoot, setHvRoot] = useState<KeyNode | null>(null);
   const [hvExpanded, setHvExpanded] = useState<ReadonlySet<string>>(new Set());
   const [hvQuery, setHvQuery] = useState("");
@@ -123,14 +126,56 @@ export function KeyHierarchyExplorer() {
     });
   };
 
-  const generateHv = () => {
+  const getHvErrorsWarnings = () => {
     const nextErrors: string[] = [];
+    let nextWarnings: string[] = [];
+
+    const check = checkMasterKeyCode(masterKeyCode, minDepth, hvPins);
+    if (check.noErrors) {
+      nextWarnings = check.warningMessages;
+    }
 
     if (masterKeyCode.length !== hvPins) {
       nextErrors.push(`Master key code must have exactly ${hvPins} bittings`);
-    } else {
-      const check = checkMasterKeyCode(masterKeyCode, hvMinDepth, hvPins);
-      if (!check.isProper) nextErrors.push(check.errorMessage);
+    }
+    for (const digit of masterKeyCode) {
+      const value = Number(digit);
+      if (Number.isNaN(value) || value < hvMinDepth || value > hvMaxDepth) {
+        nextErrors.push(
+          `Every bitting of the master key code must be between ${hvMinDepth} and ${hvMaxDepth}`,
+        );
+        break;
+      }
+    }
+    if (pattern.length === hvPins) {
+      if (pattern.every((p) => p === HOLD)) {
+        nextErrors.push("Hold & vary pattern must vary at least one position");
+      }
+      if (pattern.every((p) => p === VARY)) {
+        nextErrors.push("Hold & vary pattern must hold at least one position");
+      }
+    }
+
+    if (nextErrors.length > 0) {
+      setHvErrors(nextErrors);
+      setHvRoot(null);
+      // Do not open warning dialog because there are errors to for the user to fix first
+      return { errors: true };
+    }
+    if (nextWarnings.length > 0) {
+      setHvWarnings(nextWarnings);
+      // Open warning dialog because there are warnings
+      return { errors: false, warnings: true };
+    }
+    // Do not open warning dialog because there are no warnings
+    return { errors: false, warnings: false };
+  };
+
+  const generateHv = () => {
+    /*const nextErrors: string[] = [];
+
+    if (masterKeyCode.length !== hvPins) {
+      nextErrors.push(`Master key code must have exactly ${hvPins} bittings`);
     }
     for (const digit of masterKeyCode) {
       const value = Number(digit);
@@ -154,9 +199,10 @@ export function KeyHierarchyExplorer() {
       setHvErrors(nextErrors);
       setHvRoot(null);
       return;
-    }
+    }*/
 
     setHvErrors([]);
+    setHvWarnings([]);
     const codes = genHVKeyCodes(
       masterKeyCode,
       [hvMinDepth, hvMaxDepth],
@@ -464,9 +510,63 @@ export function KeyHierarchyExplorer() {
                       </Group>
                     ))}
                   </Stack>
-                  <Button onClick={generateHv} fullWidth>
+                  <Button
+                    onClick={() => {
+                      // Check if there are no errors
+                      const result = getHvErrorsWarnings();
+                      if (!result.errors) {
+                        // Check if there are warnings
+                        if (result.warnings) {
+                          setHvWarningsDialogOpen(true);
+                        } else {
+                          generateHv();
+                        }
+                      }
+                    }}
+                    fullWidth
+                  >
                     Generate hierarchy
                   </Button>
+                  <ConfirmDialog
+                    opened={hvWarningsDialogOpen}
+                    onClose={() => {
+                      setHvWarnings([]);
+                      setHvWarningsDialogOpen(false);
+                    }}
+                    onConfirm={() => {
+                      generateHv();
+                      setHvWarningsDialogOpen(false);
+                    }}
+                    title={"Warning(s) detected.  Do you wish to continue?"}
+                    confirmLabel={"Continue"}
+                  >
+                    <Stack gap={"md"}>
+                      <Text size="sm" c="dimmed">
+                        Fixing the following warnings can improve security.
+                      </Text>
+                      {hvWarnings.map((warning) => (
+                        <Group
+                          key={warning}
+                          gap={6}
+                          align="flex-start"
+                          wrap="nowrap"
+                        >
+                          <Text span>⚠️</Text>
+
+                          <Text
+                            size="sm"
+                            style={{
+                              flex: 1,
+                              minWidth: 0,
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {warning}
+                          </Text>
+                        </Group>
+                      ))}
+                    </Stack>
+                  </ConfirmDialog>
                   {hvErrors.length > 0 && (
                     <Alert color="danger" title="Invalid inputs" radius="sm">
                       <Stack gap={2}>

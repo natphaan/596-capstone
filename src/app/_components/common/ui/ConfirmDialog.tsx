@@ -60,7 +60,9 @@ export function ConfirmDialog({
       <Title order={4} id={titleId} mb="xs">
         {title}
       </Title>
-      <Text size="sm">{children}</Text>
+      <Text component="div" size="sm">
+        {children}
+      </Text>
       <Group justify="flex-end" mt="lg">
         <Button variant="default" onClick={onClose} disabled={loading}>
           Cancel
