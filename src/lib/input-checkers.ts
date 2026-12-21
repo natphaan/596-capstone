@@ -10,6 +10,7 @@
  */
 
 import { emailRegex, nameRegex, usernameRegex } from "./regexes";
+import { isEven, isInteger } from "./helpers";
 
 export const checkName = (
   input: string,
@@ -132,4 +133,60 @@ export const checkEmail = (
     isProper: true,
     formattedInput: input,
   };
+};
+
+// Returns true if master key code has no errors in it, and a string array of the warning messages which the keycode triggers (can be empty an array).
+// Returns false if there was an error encountered and a string array of the error message that caused it.
+export const checkMasterKeyCode = (
+  masterKeyCode: string,
+  minDepth: number,
+  numPins: number,
+):
+  | { noErrors: false; errorMessage: string }
+  | { noErrors: true; warningMessages: string[] } => {
+  const errorMessages: Array<string> = [];
+  let previousDigitEven: boolean | undefined;
+  let minDepthReqMet = false;
+
+  if (!isInteger(masterKeyCode)) {
+    return {
+      noErrors: false,
+      errorMessage: "Error: Master key must be an integer",
+    };
+  }
+  const keyCodeDigits = masterKeyCode.split("").map(Number);
+
+  if (keyCodeDigits.length != numPins) {
+    return {
+      noErrors: false,
+      errorMessage: "Error: Master key has the wrong number of digits",
+    };
+  }
+
+  for (const digit of keyCodeDigits) {
+    // Check that grandmaster key code alternates between even and odd (starting even or odd doesn't matter)
+    if (
+      previousDigitEven !== undefined &&
+      previousDigitEven === isEven(digit)
+    ) {
+      errorMessages.push(
+        "Adjacent digits in the master key code should alternate between even and odd",
+      );
+      break;
+    }
+    previousDigitEven = isEven(digit);
+  }
+
+  for (const digit of keyCodeDigits) {
+    // Check that grandmaster key code has at least 1 bitting of the minimum depth
+    if (digit === minDepth) {
+      minDepthReqMet = true;
+    }
+  }
+  if (!minDepthReqMet) {
+    errorMessages.push(
+      "Master key code should have at least one bitting of the minimum depth",
+    );
+  }
+  return { noErrors: true, warningMessages: errorMessages };
 };
