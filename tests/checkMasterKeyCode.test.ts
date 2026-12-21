@@ -11,7 +11,7 @@ describe("Test for grandmaster key code restrictions checking function", () => {
     expect(
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
-      errorMessages: ["Error: Master key must be an integer"],
+      errorMessage: "Error: Master key must be an integer",
       noErrors: false,
     });
   });
@@ -21,7 +21,7 @@ describe("Test for grandmaster key code restrictions checking function", () => {
     expect(
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
-      errorMessages: ["Error: Master key has the wrong number of digits"],
+      errorMessage: "Error: Master key has the wrong number of digits",
       noErrors: false,
     });
   });
@@ -31,7 +31,7 @@ describe("Test for grandmaster key code restrictions checking function", () => {
     expect(
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
-      errorMessages: ["Error: Master key has the wrong number of digits"],
+      errorMessage: "Error: Master key has the wrong number of digits",
       noErrors: false,
     });
   });
@@ -42,7 +42,7 @@ describe("Test for grandmaster key code restrictions checking function", () => {
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
       warningMessages: [
-        "Warning: Master key code should have at least one bitting of the minimum depth",
+        "Master key code should have at least one bitting of the minimum depth",
       ],
       noErrors: true,
     });
@@ -54,7 +54,7 @@ describe("Test for grandmaster key code restrictions checking function", () => {
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
       warningMessages: [
-        "Warning: Adjacent digits in the master key code should alternate between even and odd",
+        "Adjacent digits in the master key code should alternate between even and odd",
       ],
       noErrors: true,
     });
@@ -66,8 +66,8 @@ describe("Test for grandmaster key code restrictions checking function", () => {
       checkMasterKeyCode(grandmasterKeyCode, depthRange[0], numPins),
     ).toStrictEqual({
       warningMessages: [
-        "Warning: Adjacent digits in the master key code should alternate between even and odd",
-        "Warning: Master key code should have at least one bitting of the minimum depth",
+        "Adjacent digits in the master key code should alternate between even and odd",
+        "Master key code should have at least one bitting of the minimum depth",
       ],
       noErrors: true,
     });
