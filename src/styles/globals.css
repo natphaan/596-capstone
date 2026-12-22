@@ -5,3 +5,64 @@
     var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
+
+:root {
+  /* Color */
+  --color-background-page: #27374d;
+  --color-background-surface: #dde6ed;
+  --color-background-field: #ffffff;
+  --color-background-action: #2c2c2c;
+  --color-background-disabled: #f5f5f5;
+  --color-text-primary: #1e1e1e;
+  --color-text-secondary: #49454f;
+  --color-text-on-action: #ffffff;
+  --color-text-on-page: #dde6ed;
+  --color-text-disabled: #b3b3b3;
+  --color-border-default: #d9d9d9;
+  --color-border-accent: #81acc6;
+  --color-border-strong: #2c2c2c;
+  --color-status-assigned-background: #e3f2e5;
+  --color-status-assigned-foreground: #2e7d32;
+  --color-status-in-shop-background: #fff1d6;
+  --color-status-in-shop-foreground: #8a5300;
+  --color-status-lost-background: #f9dedc;
+  --color-status-lost-foreground: #b3261e;
+  --color-accent-default: #81acc6;
+
+  /* ==TYPOGRAPHY PRIMATIVE VARS== */
+  --font-primary: "Roboto", sans-serif;
+  --font-secondary: "Inter", sans-serif;
+
+  --weight-bold: 700;
+  --weight-semibold: 600;
+  --weight-medium: 500;
+  --weight-regular: 400;
+
+  --size-xl: 48px;
+  --size-lg: 28px;
+  --size-md: 16px;
+  --size-sm: 12px;
+
+  --line-xl: 56px;
+  --line-lg: 36px;
+  --line-md: 24px;
+  --line-sm: 20px;
+  --line-xs: 16px;
+  /* ==TYPOGRAPHY PRIMATIVE VARS== */
+
+  /* Typography */
+  --typography-display: var(--weight-bold) var(--size-xl) / var(--line-xl)
+    var(--font-primary);
+  --typography-heading: var(--weight-medium) var(--size-lg) / var(--line-lg)
+    var(--font-primary);
+  --typography-title: var(--weight-semibold) var(--size-md) / var(--line-md)
+    var(--font-secondary);
+  --typography-body: var(--weight-regular) var(--size-md) / var(--line-md)
+    var(--font-secondary);
+  --typography-body-small: var(--weight-regular) var(--size-14) / var(--line-sm)
+    var(--font-secondary);
+  --typography-label: var(--weight-medium) var(--size-14) / var(--line-sm)
+    var(--font-secondary);
+  --typography-caption: var(--weight-medium) var(--size-sm) / var(--line-xs)
+    var(--font-secondary);
+}
