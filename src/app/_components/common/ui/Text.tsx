@@ -1,16 +1,19 @@
 import { Text as MantineText, type TextProps } from "@mantine/core";
+import type { PropsWithChildren } from "react";
 
-type AppTextProps = TextProps & {
-  type?: "primary" | "secondary" | "on-action" | "on-page";
-  typography?:
-    | "display"
-    | "heading"
-    | "title"
-    | "body"
-    | "body-small"
-    | "label"
-    | "caption";
-};
+type AppTextProps = PropsWithChildren<
+  TextProps & {
+    type?: "primary" | "secondary" | "on-action" | "on-page";
+    typography?:
+      | "display"
+      | "heading"
+      | "title"
+      | "body"
+      | "body-small"
+      | "label"
+      | "caption";
+  }
+>;
 
 export function Text({
   type = "primary",
