@@ -15,6 +15,11 @@ datasource db {
     url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+    LOCKSMITH
+    CODEMASTER
+}
+
 model Post {
     id        Int      @id @default(autoincrement())
     name      String
@@ -57,6 +62,8 @@ model Session {
 
 model User {
     id            String    @id @default(cuid())
+    username      String    @unique
+    password      String
     name          String?
     email         String?   @unique
     emailVerified DateTime?
@@ -64,6 +71,8 @@ model User {
     accounts      Account[]
     sessions      Session[]
     posts         Post[]
+
+    role          UserRole
 }
 
 model VerificationToken {
