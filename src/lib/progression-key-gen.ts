@@ -41,11 +41,16 @@ export function generateProgressionHierarchy({
     throw new Error("Levels must use every pin position exactly once");
   }
 
-  const progressions = grandMaster.map((gmCut) =>
-    Array.from({ length: max - min + 1 }, (_, i) => min + i).filter(
-      (depth) => depth !== gmCut && (depth - gmCut) % 2 === 0,
-    ),
-  );
+  const progressions = grandMaster.map((gmCut) => {
+    const depths = Array.from(
+      { length: max - min + 1 },
+      (_, i) => min + i,
+    ).filter((depth) => (depth - gmCut) % 2 === 0);
+    return [
+      ...depths.filter((depth) => depth > gmCut),
+      ...depths.filter((depth) => depth < gmCut),
+    ];
+  });
 
   const variants = (cuts: number[], positions: number[]): number[][] => {
     const [position, ...rest] = positions;

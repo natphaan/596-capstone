@@ -78,6 +78,25 @@ describe("generateProgressionHierarchy", () => {
     expect(flatten(open.hierarchy)).toHaveLength(1 + 16 + 256 + 4096);
   });
 
+  it("matches the worked example from the CLK progression video", () => {
+    const { hierarchy: master } = generateProgressionHierarchy({
+      ...input,
+      pins: 5,
+      grandMasterCode: "05274",
+      levels: [
+        [0, 1, 2],
+        [3, 4],
+      ],
+    });
+    const subMaster = master.children[0]!;
+    expect(subMaster.code).toBe("27474");
+    expect(subMaster.children.map((k) => k.code)).toEqual(
+      "27496 27498 27492 27416 27418 27410 27412 27436 27438 27430 27432 27456 27458 27450 27452".split(
+        " ",
+      ),
+    );
+  });
+
   it("rejects bad input", () => {
     const bad: Partial<ProgressionInput>[] = [
       { grandMasterCode: "25416" },
