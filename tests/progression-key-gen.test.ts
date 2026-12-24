@@ -102,6 +102,11 @@ describe("generateProgressionHierarchy", () => {
       { grandMasterCode: "25416" },
       { grandMasterCode: "25416a" },
       { grandMasterCode: "092163" },
+      { depthRange: [0, 10] },
+      { depthRange: [-1, 9] },
+      { depthRange: [0.5, 9] },
+      { depthRange: [9, 0] },
+      { levels: [] },
       { levels: [[4, 5]] },
       {
         levels: [

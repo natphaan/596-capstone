@@ -23,6 +23,9 @@ export function generateProgressionHierarchy({
   const grandMaster = grandMasterCode.split("").map(Number);
   const usedPositions = levels.flat();
 
+  if (![min, max].every((d) => Number.isInteger(d) && d >= 0 && d <= 9)) {
+    throw new Error("Depth range must be whole numbers from 0 to 9");
+  }
   if (
     !/^\d+$/.test(grandMasterCode) ||
     grandMaster.length !== pins ||
