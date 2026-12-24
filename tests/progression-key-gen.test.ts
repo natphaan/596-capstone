@@ -83,9 +83,20 @@ describe("generateProgressionHierarchy", () => {
       { grandMasterCode: "25416" },
       { grandMasterCode: "25416a" },
       { grandMasterCode: "092163" },
-      { levels: [[0, 1], [1]] },
-      { levels: [[0, 6]] },
-      { levels: [[]] },
+      { levels: [[4, 5]] },
+      {
+        levels: [
+          [0, 1, 2, 3],
+          [4, 4],
+        ],
+      },
+      {
+        levels: [
+          [0, 1, 2, 3],
+          [4, 6],
+        ],
+      },
+      { levels: [[0, 1, 2, 3, 4, 5], []] },
     ];
     for (const override of bad) {
       expect(() =>

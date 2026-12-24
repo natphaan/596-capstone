@@ -35,10 +35,10 @@ export function generateProgressionHierarchy({
   }
   if (
     levels.some((level) => level.length === 0) ||
-    new Set(usedPositions).size !== usedPositions.length ||
-    usedPositions.some((p) => !Number.isInteger(p) || p < 0 || p >= pins)
+    usedPositions.length !== pins ||
+    grandMaster.some((_, p) => !usedPositions.includes(p))
   ) {
-    throw new Error("Each level needs unique pin positions within pin count");
+    throw new Error("Levels must use every pin position exactly once");
   }
 
   const progressions = grandMaster.map((gmCut) =>
