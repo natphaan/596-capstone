@@ -9,8 +9,13 @@
  * checking if a username exists
  */
 
-import { emailRegex, nameRegex, usernameRegex } from "./regexes";
-import { isEven, isInteger } from "./helpers";
+import {
+  emailRegex,
+  nameRegex,
+  positiveIntRegex,
+  usernameRegex,
+} from "./regexes";
+import { isEven } from "./helpers";
 
 export const checkName = (
   input: string,
@@ -148,7 +153,7 @@ export const checkMasterKeyCode = (
   let previousDigitEven: boolean | undefined;
   let minDepthReqMet = false;
 
-  if (!isInteger(masterKeyCode)) {
+  if (!positiveIntRegex.test(masterKeyCode)) {
     return {
       noErrors: false,
       errorMessage: "Error: Master key must be an integer",

@@ -1,5 +1,4 @@
 import dayjs from "dayjs";
-import { integerRegex } from "./regexes";
 
 /**
  * A collection of reusable functions that
@@ -16,8 +15,4 @@ export const dbTimeToPrettyString = (date: Date) =>
 
 export function isEven(num: number) {
   return num % 2 === 0;
-}
-
-export function isInteger(value: string): boolean {
-  return integerRegex.test(value);
 }

@@ -1,39 +1,113 @@
 import { isEven } from "./helpers";
-
+import { checkMasterKeyCode } from "./input-checkers";
 /*
 Returns a set of all viable key codes using the hold and vary key generation method, EXCEPT for the grandmaster key.
-
-  Notes:
-    Assumes holdVaryPattern never has only holds... Make sure the provided argument is good!!!!
     holdVaryPattern is an array of strings with each index containing "H" if hold and "V" if vary
 */
 
-export function genHVKeyCodes(
-  grandmasterKeyCode: string,
-  depthRange: [number, number],
-  numPins: number,
-  macs: number,
-  holdVaryPattern: string[],
-) {
+function checkParams(genHVKeyCodesParams: {
+  grandmasterKeyCode: string;
+  depthRange: [number, number];
+  numPins: number;
+  macs: number;
+  holdVaryPattern: string[];
+}) {
+  const result = checkMasterKeyCode(
+    genHVKeyCodesParams.grandmasterKeyCode,
+    genHVKeyCodesParams.depthRange[0],
+    genHVKeyCodesParams.numPins,
+  );
+  if (!result.noErrors) {
+    throw new Error(result.errorMessage);
+  }
+
+  if (genHVKeyCodesParams.depthRange[1] < 0) {
+    throw new Error("The maximum bitting depth cannot be negative");
+  }
+  if (genHVKeyCodesParams.depthRange[0] < 0) {
+    throw new Error("The minimum bitting depth cannot be negative");
+  }
+  if (genHVKeyCodesParams.depthRange[0] > genHVKeyCodesParams.depthRange[1]) {
+    throw new Error(
+      "The minimum bitting depth cannot be greater than the maximum depth range",
+    );
+  }
+
+  if (
+    genHVKeyCodesParams.numPins !==
+    genHVKeyCodesParams.grandmasterKeyCode.length
+  ) {
+    throw new Error(
+      "The length of the master key code must be equal to the number of pins",
+    );
+  }
+  if (genHVKeyCodesParams.numPins < 0) {
+    throw new Error("Number of pins cannot negative");
+  }
+  if (
+    genHVKeyCodesParams.numPins !== genHVKeyCodesParams.holdVaryPattern.length
+  ) {
+    throw new Error(
+      "The length of the HV pattern must be equal to the number of pins",
+    );
+  }
+
+  if (
+    genHVKeyCodesParams.macs >
+    genHVKeyCodesParams.depthRange[1] - genHVKeyCodesParams.depthRange[0]
+  ) {
+    throw new Error(
+      "MACS cannot be greater than the difference between the minimum and maximum depth",
+    );
+  }
+  if (genHVKeyCodesParams.macs < 0) {
+    throw new Error("MACS cannot negative");
+  }
+
+  let allHold = true;
+  let allVary = true;
+  for (const chamber of genHVKeyCodesParams.holdVaryPattern) {
+    if (chamber.toUpperCase() === "H") {
+      allVary = false;
+    } else if (chamber.toUpperCase() === "V") {
+      allHold = false;
+    }
+  }
+  if (allHold) {
+    throw new Error("HV pattern must include at least one vary");
+  }
+  if (allVary) {
+    throw new Error("HV pattern must include at least one hold");
+  }
+}
+
+export function genHVKeyCodes(genHVKeyCodesParams: {
+  grandmasterKeyCode: string;
+  depthRange: [number, number];
+  numPins: number;
+  macs: number;
+  holdVaryPattern: string[];
+}) {
+  checkParams(genHVKeyCodesParams);
   let minEvenDepth: number;
   let minOddDepth: number;
   // Find numbers corresponding to the minimum depth that is even and minimum depth that is odd
-  if (isEven(depthRange[0])) {
-    minEvenDepth = depthRange[0];
-    minOddDepth = depthRange[0] + 1;
+  if (isEven(genHVKeyCodesParams.depthRange[0])) {
+    minEvenDepth = genHVKeyCodesParams.depthRange[0];
+    minOddDepth = genHVKeyCodesParams.depthRange[0] + 1;
   } else {
-    minEvenDepth = depthRange[0] + 1;
-    minOddDepth = depthRange[0];
+    minEvenDepth = genHVKeyCodesParams.depthRange[0] + 1;
+    minOddDepth = genHVKeyCodesParams.depthRange[0];
   }
   // Keycodes must be stored as string because keycodes may have leading 0s
   const keyCodes = new Set<string>();
 
   // Set hold codes to the master key value, set vary codes to the minimum even or odd depth
   const startingKeyCodeString: string[] = [];
-  for (let i = 0; i < grandmasterKeyCode.length; i++) {
-    if (holdVaryPattern[i]!.toUpperCase() === "H") {
-      startingKeyCodeString[i] = grandmasterKeyCode[i]!;
-    } else if (isEven(parseInt(grandmasterKeyCode[i]!))) {
+  for (let i = 0; i < genHVKeyCodesParams.grandmasterKeyCode.length; i++) {
+    if (genHVKeyCodesParams.holdVaryPattern[i]!.toUpperCase() === "H") {
+      startingKeyCodeString[i] = genHVKeyCodesParams.grandmasterKeyCode[i]!;
+    } else if (isEven(parseInt(genHVKeyCodesParams.grandmasterKeyCode[i]!))) {
       startingKeyCodeString[i] = minEvenDepth.toString();
     } else {
       startingKeyCodeString[i] = minOddDepth.toString();
@@ -44,8 +118,8 @@ export function genHVKeyCodes(
 
   const varyPinNumbers: number[] = [];
   // Get the numbers of vary pins in an array one after the other
-  for (let pinNum = 0; pinNum < numPins; pinNum++) {
-    if (holdVaryPattern[pinNum]!.toUpperCase() === "V") {
+  for (let pinNum = 0; pinNum < genHVKeyCodesParams.numPins; pinNum++) {
+    if (genHVKeyCodesParams.holdVaryPattern[pinNum]!.toUpperCase() === "V") {
       varyPinNumbers[varyPinNumbers.length] = pinNum;
     }
   }
@@ -54,8 +128,11 @@ export function genHVKeyCodes(
   while (!exit) {
     // Check if keycode is above the maximum adjacent cut specification
     let satisfiesMacs = true;
-    for (let digit = 1; digit < numPins; digit++) {
-      if (Math.abs(keyCode[digit]! - keyCode[digit - 1]!) > macs) {
+    for (let digit = 1; digit < genHVKeyCodesParams.numPins; digit++) {
+      if (
+        Math.abs(keyCode[digit]! - keyCode[digit - 1]!) >
+        genHVKeyCodesParams.macs
+      ) {
         satisfiesMacs = false;
       }
     }
@@ -64,7 +141,7 @@ export function genHVKeyCodes(
       for (const digit of keyCode) {
         keyCodeString += digit.toString();
       }
-      if (keyCodeString !== grandmasterKeyCode) {
+      if (keyCodeString !== genHVKeyCodesParams.grandmasterKeyCode) {
         keyCodes.add(keyCodeString);
       }
     }
@@ -77,7 +154,7 @@ export function genHVKeyCodes(
       varyPinNumbersIndex--
     ) {
       const pinNum = varyPinNumbers[varyPinNumbersIndex]!;
-      if (keyCode[pinNum]! > depthRange[1]) {
+      if (keyCode[pinNum]! > genHVKeyCodesParams.depthRange[1]) {
         // Exit loops as all keys have been generated (leftmost vary pin has overflowed)
         if (pinNum === varyPinNumbers[0]) {
           exit = true;
