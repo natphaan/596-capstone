@@ -64,10 +64,11 @@ export default function KeyHierarchyPage() {
             <Box style={{ color: "var(--mantine-color-surface-0)" }}>
               <PageHeader title="Key hierarchy generation" />
               <Text maw={760} c="surface">
-                Progression (CPSTNE-5) builds a pins + 1 level tree: keys vary
-                consecutively right to left, and each level fixes one more
-                position from the left. Hold &amp; vary (CPSTNE-6) places the
-                master key over a flat set of change keys.
+                Progression (CPSTNE-5) builds a pins + 1 level tree. Progression
+                is consecutive right to left: from the grandmaster down, pins
+                vary left to right, each level fixing one more position. Hold
+                &amp; vary (CPSTNE-6) places the master key over a flat set of
+                change keys.
               </Text>
             </Box>
             <KeyHierarchyExplorer />

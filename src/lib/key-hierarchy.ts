@@ -2,8 +2,9 @@
  * Key hierarchy conventions (ADR-011):
  *   - Hold & vary is flat: the master sits over a flat set of change
  *     keys, so the tree is the master root with leaf children.
- *   - Progression is consecutive, right to left: the top level varies
- *     position 0, the next level position 1, and so on.
+ *   - Progression is consecutive, right to left: change keys vary the
+ *     rightmost positions. From the top down, level 1 varies position 0,
+ *     level 2 position 1, and so on.
  */
 
 import type { KeyNode } from "./progression-key-gen";
@@ -34,7 +35,8 @@ export function buildKeyHierarchy(
 
 /**
  * CPSTNE-5 `levels` input for a fixed-depth, consecutive right-to-left
- * progression: progressionLevels(5) => [[0],[1],[2],[3],[4]].
+ * progression, listed from the top level (leftmost pin) down:
+ * progressionLevels(5) => [[0],[1],[2],[3],[4]].
  */
 export function progressionLevels(pins: number): number[][] {
   if (!Number.isInteger(pins) || pins <= 0) {
