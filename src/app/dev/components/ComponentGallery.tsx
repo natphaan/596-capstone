@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Button, Card, Code, Group, Stack, Text } from "@mantine/core";
+import {
+  Badge,
+  Button,
+  Card,
+  Code,
+  Group,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -13,6 +22,7 @@ import {
   FormPasswordInput,
   FormTextInput,
 } from "~/app/_components/common/ui/FormFields";
+import { Modal } from "~/app/_components/common/ui/Modal";
 import { PageHeader } from "~/app/_components/common/ui/PageHeader";
 
 const schema = z.object({
@@ -45,6 +55,8 @@ function Section({
 }
 
 export function ComponentGallery() {
+  const [modalOpened, setModalOpened] = useState(false);
+  const [longModalOpened, setLongModalOpened] = useState(false);
   const [confirmOpened, setConfirmOpened] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [submitted, setSubmitted] = useState<Values | null>(null);
@@ -114,6 +126,45 @@ export function ComponentGallery() {
             {JSON.stringify({ ...submitted, password: "***" })}
           </Code>
         )}
+      </Section>
+
+      <Section title="Modal">
+        <Group>
+          <Button onClick={() => setModalOpened(true)}>Open modal</Button>
+          <Button variant="default" onClick={() => setLongModalOpened(true)}>
+            Open long modal
+          </Button>
+        </Group>
+        <Modal
+          opened={modalOpened}
+          onClose={() => setModalOpened(false)}
+          title="Rename key system"
+          footer={
+            <>
+              <Button variant="default" onClick={() => setModalOpened(false)}>
+                Cancel
+              </Button>
+              <Button onClick={() => setModalOpened(false)}>Save</Button>
+            </>
+          }
+        >
+          <TextInput label="Name" placeholder="Main building" />
+        </Modal>
+        <Modal
+          opened={longModalOpened}
+          onClose={() => setLongModalOpened(false)}
+          title="Long content"
+          size="md"
+          footer={
+            <Button onClick={() => setLongModalOpened(false)}>Done</Button>
+          }
+        >
+          <Stack gap="sm">
+            {Array.from({ length: 40 }, (_, i) => (
+              <Text key={i}>Row {i + 1}</Text>
+            ))}
+          </Stack>
+        </Modal>
       </Section>
 
       <Section title="Confirm dialog">

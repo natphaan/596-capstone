@@ -6,7 +6,12 @@
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
-/* Scrim behind native <dialog> elements (see ConfirmDialog). */
+/* Scrim behind native <dialog> elements (see Modal). */
 dialog::backdrop {
   background: rgb(0 0 0 / 0.4);
+}
+
+/* The page behind an open modal must not scroll. */
+html:has(dialog:modal) {
+  overflow: hidden;
 }

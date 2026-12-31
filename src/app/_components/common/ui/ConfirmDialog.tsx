@@ -1,13 +1,13 @@
 "use client";
 
-import { Button, Group, Text, Title } from "@mantine/core";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { Button, Text } from "@mantine/core";
+import type { ReactNode } from "react";
+
+import { Modal } from "~/app/_components/common/ui/Modal";
 
 /**
- * Confirmation dialog on the native <dialog> element (focus trap, backdrop and
- * Escape come from the browser). Mantine's Modal cannot be used: it calls
- * React's useEffectEvent, which the React bundled with Next 15.5 lacks and
- * crashes the page. Use `tone="danger"` for irreversible actions.
+ * Yes/no confirmation built on the shared Modal. Use `tone="danger"` for
+ * irreversible actions. It cannot be dismissed while `loading`.
  */
 export function ConfirmDialog({
   opened,
@@ -28,53 +28,30 @@ export function ConfirmDialog({
   tone?: "primary" | "danger";
   loading?: boolean;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (opened && !dialog.open) dialog.showModal();
-    if (!opened && dialog.open) dialog.close();
-  }, [opened]);
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      // Fires on Escape and on programmatic close; only a user dismissal counts.
-      onClose={() => {
-        if (opened) onClose();
-      }}
-      style={{
-        // Tailwind's preflight zeroes margins, which un-centers <dialog>.
-        margin: "auto",
-        width: "min(28rem, calc(100vw - 2rem))",
-        padding: "var(--mantine-spacing-lg)",
-        border: "1px solid var(--mantine-color-default-border)",
-        borderRadius: "var(--mantine-radius-md)",
-        background: "var(--mantine-color-body)",
-        color: "var(--mantine-color-text)",
-      }}
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={title}
+      dismissible={!loading}
+      footer={
+        <>
+          <Button variant="default" onClick={onClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button
+            color={tone === "danger" ? "danger" : undefined}
+            onClick={onConfirm}
+            loading={loading}
+          >
+            {confirmLabel}
+          </Button>
+        </>
+      }
     >
-      <Title order={4} id={titleId} mb="xs">
-        {title}
-      </Title>
       <Text component="div" size="sm">
         {children}
       </Text>
-      <Group justify="flex-end" mt="lg">
-        <Button variant="default" onClick={onClose} disabled={loading}>
-          Cancel
-        </Button>
-        <Button
-          color={tone === "danger" ? "danger" : undefined}
-          onClick={onConfirm}
-          loading={loading}
-        >
-          {confirmLabel}
-        </Button>
-      </Group>
-    </dialog>
+    </Modal>
   );
 }
