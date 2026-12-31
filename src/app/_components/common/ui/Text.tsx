@@ -92,22 +92,17 @@ export function Text({
   ...props
 }: AppTextProps) {
   if (typeof color === "undefined") color = typeList[type];
-  if (typeof ff === "undefined") ff = typographyList[typography].ff;
-  if (
-    typeof fz === "undefined" &&
-    typeof inherit === "undefined" &&
-    typeof size === "undefined"
-  )
+  if (typeof ff === "undefined" && !inherit) ff = typographyList[typography].ff;
+  if (typeof fz === "undefined" && !inherit && typeof size === "undefined")
     fz = typographyList[typography].fz;
   if (
     typeof lh === "undefined" &&
-    typeof inherit === "undefined" &&
+    !inherit &&
     typeof size === "undefined" &&
-    typeof inline === "undefined"
+    !inline
   )
     lh = typographyList[typography].lh;
-  if (typeof fw === "undefined" && typeof inherit === "undefined")
-    fw = typographyList[typography].fw;
+  if (typeof fw === "undefined" && !inherit) fw = typographyList[typography].fw;
 
   return (
     <MantineText
