@@ -81,6 +81,7 @@ const typographyList = {
 export function Text({
   type = "primary",
   typography = "body",
+  c,
   color,
   size,
   inline,
@@ -106,7 +107,7 @@ export function Text({
 
   return (
     <MantineText
-      c={color}
+      c={c ?? color}
       ff={ff}
       fz={fz}
       lh={lh}
