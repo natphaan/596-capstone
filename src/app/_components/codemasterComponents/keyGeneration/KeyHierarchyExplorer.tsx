@@ -24,6 +24,7 @@ import { genHVKeyCodes } from "~/lib/hold-vary-key-gen";
 import { buildKeyHierarchy, progressionLevels } from "~/lib/key-hierarchy";
 import { checkMasterKeyCode } from "~/lib/input-checkers";
 import {
+  fitsMacs,
   generateProgressionHierarchy,
   type KeyNode,
 } from "~/lib/progression-key-gen";
@@ -107,6 +108,7 @@ export function KeyHierarchyExplorer() {
       });
       setProgResult(result);
       setProgErrors([]);
+      preSearch.current.progression = null;
       setProgExpanded(new Set([result.hierarchy.code]));
     } catch (error) {
       setProgResult(null);
@@ -130,13 +132,15 @@ export function KeyHierarchyExplorer() {
     const nextErrors: string[] = [];
     let nextWarnings: string[] = [];
 
-    const check = checkMasterKeyCode(masterKeyCode, minDepth, hvPins);
+    const check = checkMasterKeyCode(masterKeyCode, hvMinDepth, hvPins);
     if (check.noErrors) {
       nextWarnings = check.warningMessages;
+    } else {
+      nextErrors.push(check.errorMessage);
     }
 
-    if (masterKeyCode.length !== hvPins) {
-      nextErrors.push(`Master key code must have exactly ${hvPins} bittings`);
+    if (!fitsMacs(masterKeyCode.split("").map(Number), hvMacs)) {
+      nextErrors.push("Master key code exceeds MACS");
     }
     for (const digit of masterKeyCode) {
       const value = Number(digit);
@@ -163,6 +167,7 @@ export function KeyHierarchyExplorer() {
       return { errors: true };
     }
     if (nextWarnings.length > 0) {
+      setHvErrors([]);
       setHvWarnings(nextWarnings);
       // Open warning dialog because there are warnings
       return { errors: false, warnings: true };
@@ -211,6 +216,7 @@ export function KeyHierarchyExplorer() {
       pattern,
     );
     setHvRoot(buildKeyHierarchy(masterKeyCode, codes));
+    preSearch.current.hv = null;
     setHvExpanded(new Set([masterKeyCode]));
   };
 
@@ -262,16 +268,20 @@ export function KeyHierarchyExplorer() {
     preSearch.current[mode] ??= expanded;
     // Replace so narrowing the query closes unrelated branches.
     setExpanded(search.expand);
-    const first = search.codes[0];
-    if (first) {
-      document
-        .getElementById(`kh-row-${first}`)
-        ?.scrollIntoView({ block: "center" });
-    }
     // setExpanded changes identity when the mode switches; that is fine here,
     // the effect only reacts to search changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
+
+  // Scroll only once the search's expansion has rendered. Manual toggles make a
+  // new set, so they do not scroll again.
+  useEffect(() => {
+    const first = search?.codes[0];
+    if (!first || expanded !== search.expand) return;
+    document
+      .getElementById(`kh-row-${first}`)
+      ?.scrollIntoView({ block: "center" });
+  }, [search, expanded]);
 
   const expandAll = () => {
     if (!tree) return;
@@ -293,8 +303,10 @@ export function KeyHierarchyExplorer() {
     let maxLevel = 0;
     const walk = (node: KeyNode, depth: number) => {
       total++;
-      if (node.children.length === 0) leaves++;
-      else if (depth > 0) submasters++;
+      if (depth > 0) {
+        if (node.children.length === 0) leaves++;
+        else submasters++;
+      }
       if (depth > maxLevel) maxLevel = depth;
       for (const child of node.children) walk(child, depth + 1);
     };
@@ -407,7 +419,9 @@ export function KeyHierarchyExplorer() {
                       <Text size="xs" c="dimmed">
                         {levels.length + 1} levels: grandmaster, then level 1
                         varies pin 1 and each deeper level varies one more
-                        position, consecutively right to left (ADR-011).
+                        position. Progression is consecutive right to left
+                        (ADR-011): from the grandmaster down, pins vary left to
+                        right.
                       </Text>
                       <Group gap={4} wrap="wrap">
                         {levels.map((positions, k) => (

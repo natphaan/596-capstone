@@ -205,7 +205,10 @@ function ChipGrid({
   matches: ReadonlySet<string>;
 }) {
   const [visible, setVisible] = useState(CHIP_CHUNK);
-  const shown = query ? items.length : Math.min(items.length, visible);
+  // Searching lists only the matches, still chunked, so a large set never
+  // mounts all at once.
+  const listed = query ? items.filter((item) => matches.has(item.code)) : items;
+  const shown = Math.min(listed.length, visible);
   return (
     <>
       <Box
@@ -215,26 +218,26 @@ function ChipGrid({
           gap: "0.5rem",
         }}
       >
-        {items.slice(0, shown).map((child) => (
+        {listed.slice(0, shown).map((child) => (
           <Chip
             key={child.code}
             child={child}
             parentCode={parentCode}
-            matched={query !== "" && matches.has(child.code)}
+            matched={query !== ""}
           />
         ))}
       </Box>
-      {shown < items.length && (
+      {shown < listed.length && (
         <Group justify="center" gap="xs" mt="sm">
           <Text size="xs" c="dimmed">
-            {items.length - shown} more change keys
+            {listed.length - shown} more change keys
           </Text>
           <Button
             size="xs"
             variant="outline"
             onClick={() => setVisible((v) => v + CHIP_CHUNK)}
           >
-            Show {Math.min(CHIP_CHUNK, items.length - shown)} more
+            Show {Math.min(CHIP_CHUNK, listed.length - shown)} more
           </Button>
         </Group>
       )}

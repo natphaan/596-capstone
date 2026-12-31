@@ -50,6 +50,10 @@ export function genHVKeyCodes(
     }
   }
 
+  if (varyPinNumbers.length === 0) {
+    throw new Error("Hold & vary pattern must vary at least one position");
+  }
+
   let exit = false;
   while (!exit) {
     // Check if keycode is above the maximum adjacent cut specification
