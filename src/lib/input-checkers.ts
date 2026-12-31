@@ -142,30 +142,46 @@ export const checkEmail = (
 
 // Returns true if master key code has no errors in it, and a string array of the warning messages which the keycode triggers (can be empty an array).
 // Returns false if there was an error encountered and a string array of the error message that caused it.
-export const checkMasterKeyCode = (
-  masterKeyCode: string,
-  minDepth: number,
-  numPins: number,
-):
+export const checkMasterKeyCode = (checkMasterKeyCodeParams: {
+  masterKeyCode: string;
+  minDepth: number;
+  maxDepth: number;
+  numPins: number;
+}):
   | { noErrors: false; errorMessage: string }
   | { noErrors: true; warningMessages: string[] } => {
   const errorMessages: Array<string> = [];
   let previousDigitEven: boolean | undefined;
   let minDepthReqMet = false;
 
-  if (!positiveIntRegex.test(masterKeyCode)) {
+  if (!positiveIntRegex.test(checkMasterKeyCodeParams.masterKeyCode)) {
     return {
       noErrors: false,
       errorMessage: "Error: Master key must be an integer",
     };
   }
-  const keyCodeDigits = masterKeyCode.split("").map(Number);
+  const keyCodeDigits = checkMasterKeyCodeParams.masterKeyCode
+    .split("")
+    .map(Number);
 
-  if (keyCodeDigits.length != numPins) {
+  if (keyCodeDigits.length != checkMasterKeyCodeParams.numPins) {
     return {
       noErrors: false,
       errorMessage: "Error: Master key has the wrong number of digits",
     };
+  }
+
+  for (const digit of keyCodeDigits) {
+    // Check that each digit of the grandmaster key code is within the depth range
+    if (
+      digit < checkMasterKeyCodeParams.minDepth ||
+      digit > checkMasterKeyCodeParams.maxDepth
+    ) {
+      return {
+        noErrors: false,
+        errorMessage: "Error: Master key digit is outside of depth range",
+      };
+    }
   }
 
   for (const digit of keyCodeDigits) {
@@ -184,7 +200,7 @@ export const checkMasterKeyCode = (
 
   for (const digit of keyCodeDigits) {
     // Check that grandmaster key code has at least 1 bitting of the minimum depth
-    if (digit === minDepth) {
+    if (digit === checkMasterKeyCodeParams.minDepth) {
       minDepthReqMet = true;
     }
   }

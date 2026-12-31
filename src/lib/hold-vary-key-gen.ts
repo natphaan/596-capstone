@@ -1,5 +1,6 @@
 import { isEven } from "./helpers";
 import { checkMasterKeyCode } from "./input-checkers";
+import { positiveIntRegex } from "./regexes";
 /*
 Returns a set of all viable key codes using the hold and vary key generation method, EXCEPT for the grandmaster key.
     holdVaryPattern is an array of strings with each index containing "H" if hold and "V" if vary
@@ -12,17 +13,36 @@ function checkParams(genHVKeyCodesParams: {
   macs: number;
   holdVaryPattern: string[];
 }) {
-  const result = checkMasterKeyCode(
-    genHVKeyCodesParams.grandmasterKeyCode,
-    genHVKeyCodesParams.depthRange[0],
-    genHVKeyCodesParams.numPins,
-  );
+  const result = checkMasterKeyCode({
+    masterKeyCode: genHVKeyCodesParams.grandmasterKeyCode,
+    minDepth: genHVKeyCodesParams.depthRange[0],
+    maxDepth: genHVKeyCodesParams.depthRange[1],
+    numPins: genHVKeyCodesParams.numPins,
+  });
   if (!result.noErrors) {
     throw new Error(result.errorMessage);
   }
 
+  if (
+    isNaN(genHVKeyCodesParams.depthRange[0]) ||
+    !positiveIntRegex.test(String(genHVKeyCodesParams.depthRange[0]))
+  ) {
+    throw new Error("Minimum depth must be an integer");
+  }
+  if (
+    isNaN(genHVKeyCodesParams.depthRange[1]) ||
+    !positiveIntRegex.test(String(genHVKeyCodesParams.depthRange[1]))
+  ) {
+    throw new Error("Maximum depth must be an integer");
+  }
+  if (genHVKeyCodesParams.depthRange[1] > 9) {
+    throw new Error("Maximum depth cannot be greater than 9");
+  }
   if (genHVKeyCodesParams.depthRange[1] < 0) {
     throw new Error("The maximum bitting depth cannot be negative");
+  }
+  if (genHVKeyCodesParams.depthRange[0] > 9) {
+    throw new Error("Minimum depth cannot be greater than 9");
   }
   if (genHVKeyCodesParams.depthRange[0] < 0) {
     throw new Error("The minimum bitting depth cannot be negative");
@@ -33,6 +53,12 @@ function checkParams(genHVKeyCodesParams: {
     );
   }
 
+  if (
+    isNaN(genHVKeyCodesParams.numPins) ||
+    !positiveIntRegex.test(String(genHVKeyCodesParams.numPins))
+  ) {
+    throw new Error("Number of pins must be an integer");
+  }
   if (
     genHVKeyCodesParams.numPins !==
     genHVKeyCodesParams.grandmasterKeyCode.length
@@ -53,12 +79,10 @@ function checkParams(genHVKeyCodesParams: {
   }
 
   if (
-    genHVKeyCodesParams.macs >
-    genHVKeyCodesParams.depthRange[1] - genHVKeyCodesParams.depthRange[0]
+    isNaN(genHVKeyCodesParams.macs) ||
+    !positiveIntRegex.test(String(genHVKeyCodesParams.macs))
   ) {
-    throw new Error(
-      "MACS cannot be greater than the difference between the minimum and maximum depth",
-    );
+    throw new Error("MACS must be an integer");
   }
   if (genHVKeyCodesParams.macs < 0) {
     throw new Error("MACS cannot negative");
@@ -67,7 +91,9 @@ function checkParams(genHVKeyCodesParams: {
   let allHold = true;
   let allVary = true;
   for (const chamber of genHVKeyCodesParams.holdVaryPattern) {
-    if (chamber.toUpperCase() === "H") {
+    if (chamber.toUpperCase() !== "H" && chamber.toUpperCase() !== "V") {
+      throw new Error("Hold and vary key code must only contain 'H' or 'V'");
+    } else if (chamber.toUpperCase() === "H") {
       allVary = false;
     } else if (chamber.toUpperCase() === "V") {
       allHold = false;
