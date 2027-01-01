@@ -1,10 +1,15 @@
-import { Button as MantineButton, type ButtonProps } from "@mantine/core";
+import {
+  Button as MantineButton,
+  type ButtonProps,
+  type ElementProps,
+} from "@mantine/core";
 import type { PropsWithChildren } from "react";
 
 type AppButtonProps = PropsWithChildren<
-  ButtonProps & {
-    type?: "primary" | "secondary" | "danger";
-  }
+  ButtonProps &
+    ElementProps<"button", keyof ButtonProps | "type"> & {
+      type?: "primary" | "secondary" | "danger";
+    }
 >;
 
 export function Button({
@@ -13,7 +18,6 @@ export function Button({
   ...props
 }: AppButtonProps) {
   let variant;
-  let style;
   if (type === "primary") {
     variant = "filled";
   } else if (type === "secondary") {
@@ -24,19 +28,24 @@ export function Button({
   }
 
   if (props.disabled === true) {
-    if (type === "secondary") {
-      style = {
-        border: "1px solid var(--color-border-default)",
+    if (typeof props.style === "undefined") {
+      props.style = {
         backgroundColor: "var(--color-background-disabled)",
       };
     } else {
-      style = {
-        backgroundColor: "var(--color-background-disabled)",
-      };
+      if (!Object.hasOwn(props.style, "backgroundColor"))
+        Object.assign(props.style, {
+          backgroundColor: "var(--color-background-disabled)",
+        });
+    }
+    if (type === "secondary") {
+      if (!Object.hasOwn(props.style, "border")) {
+        Object.assign(props.style, {
+          border: "1px solid var(--color-border-default)",
+        });
+      }
     }
   }
 
-  return (
-    <MantineButton variant={variant} color={color} style={style} {...props} />
-  );
+  return <MantineButton variant={variant} color={color} {...props} />;
 }
